@@ -31,7 +31,7 @@ If you downloaded the source from GitHub, please drag and drop the
 Now that you have the toolkit installed, you'll probably want to check out a
 tutorial.
 
-Please see our tutorials page at the site: [MercuryMessaging Tutorials](https://www.cs.columbia.edu/cgui/MercuryMessaging/Tutorials).
+Please see our tutorials page at the site: [MercuryMessaging Tutorials](https://github.com/ColumbiaCGUI/MercuryMessaging/wiki/Tutorials).
 
 ## Documentation
 

@@ -20,7 +20,7 @@ You'll be able to import the package immediately after downloading.
 Once it is finished downloading, double click the file and select import when
 the **Import** dialogue window appears.
 
-[GitHub](https://github.com/ColumbiaCGUI)
+[GitHub](https://github.com/ColumbiaCGUI/MercuryMessaging)
 
 If you downloaded the source from GitHub, please drag and drop the
         root folder of MercuryMessaging, *MercuryMessaging* into the Assets folder of your

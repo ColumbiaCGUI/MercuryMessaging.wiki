@@ -4,7 +4,7 @@
 
 To get the MercuryMessaging Toolkit, please visit any of the following sources:
 
-[MercuryMessaging Official Website](https:www.cs.columbia.edu/cgui/MercuryMessaging)
+[MercuryMessaging Official Website](https://columbiacgui.github.io/MercuryMessaging/)
 
 Download the *MercuryMessaging.unitypackage* file from the website.
 In Unity, in the menu bar, select **Assets->Import Package->Custom package**.
@@ -36,4 +36,4 @@ Please see our tutorials page at the site: [MercuryMessaging Tutorials](https://
 ## Documentation
 
 Complete Documentation for the toolkit can be found on the toolkit's
-[documentation page](https://www.cs.columbia.edu/cgui/MercuryMessaging/Documentation).
+[documentation page](https://columbiacgui.github.io/MercuryMessaging/).

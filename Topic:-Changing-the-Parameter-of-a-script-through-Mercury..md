@@ -4,7 +4,7 @@ So let's say you want to update a boolean, but you don't know the class structur
 
 ```
 myComponentScript.GetRelayNode().MmInvoke((MmMethod)MyMethodEnum.ChangeState, true), new MmMetadataBlock(MmLevelFilter.Self));
-'''
+```
 
 That's going to happen on the calling side. The first parameter is the method definition (which can be anything, providing your receiving side knows how to deal with that function value - and the framework provides a few defaults, e.g., SetActive). The second parameter in this case is a boolean. Now, usually the second parameter of the MmInvoke is the payload of the call. I provide a bunch of convenience methods to make it easier to send messages and not directly have to construct a MmMessage. Here, for example. I pass a 'true,' which will be converted into a MmMessageBool by my system. If you wanted to construct the message yourself, all you need to do is:
 

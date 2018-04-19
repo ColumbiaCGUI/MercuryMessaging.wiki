@@ -27,7 +27,17 @@ Let's cover some of those base topics first!
 * Merges all forms of communication between components into a single representation
 * Can be agnostic to each other's data types or function definitions
 * Mercury message types (MmMethod) are internally stored as integer values
-The framework supports: bool, int, Vector3, Transform, etc.
+* The base framework supports sending messages with the following payloads: 
+   * bool
+   * int
+   * float
+   * string
+   * Vector3 
+   * Vector4
+   * Transform (Mercury defines its own Transform structure, but we support conversions)
+   * TransformList (A list of the structure above)
+   * ByteArray
+   * Serializable (Pass your own classes as payload with little effort)
 
 ### Mercury Metadata block
 A routing (Metadata) block is a collection of flags that are used by a relay node (i.e., the transport layer) to decide how to propagate the message through a Mercury network.

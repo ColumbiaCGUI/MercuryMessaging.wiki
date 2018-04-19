@@ -4,9 +4,9 @@ This tutorial will guide you through the basics of Mercury Messaging.
 
 We're going to start by creating a simple scene that will allow us to show and hide a number of items in the scene.
 
-Mercury, which is built on its own messaging protocol, defines two types of entities, relay nodes (MmRelayNodes) and responders (MmResponders), along with the structure of a message (MmMessage) that those entities can interpret.
+Mercury, which is built on its own messaging protocol, defines two types of entities, relay nodes (MmRelayNodes) and responders (MmResponders), along with the structure of a message (MmMessage) that those entities can interpret. Mercury sends MmMessages through MmRelayNodes to other MmRelayNodes and to MmResponders. Messages are passed using the MmInvoke method.
 
-Mercury sends MmMessages through MmRelayNodes to other MmRelayNodes and to MmResponders.
+Let's cover some of those base topics first!
 
 ## Mercury Relay Nodes - MmRelayNode
 * A relay node is a self-contained component and includes a list of connections, akin to a routing table in a traditional computer network

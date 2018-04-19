@@ -1,9 +1,10 @@
 1. [Introduction to Mercury](https://github.com/ColumbiaCGUI/MercuryMessaging/wiki/Tutorial-1:-Introduction-to-Mercury-Messaging)
-2. Creating your own Mercury responders
-3. Creating your own Mercury methods
-4. Creating new Mercury Messages
-5. Basic networking with Mercury
-6. Advanced Routing
-7. Task Management
-8. Application State Management
-9. Advanced Networking
+2. [Basic Routing]()
+3. [Creating your own Mercury responders]()
+4. [Creating your own Mercury methods]()
+5. [Creating new Mercury Messages]()
+6. [Basic networking with Mercury]()
+7. [Advanced Routing]()
+8. [Task Management]()
+9. [Application State Management]()
+10. [Advanced Networking]()

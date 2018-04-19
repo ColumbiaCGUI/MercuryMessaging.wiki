@@ -24,13 +24,13 @@ The least part of the MmInvoke with the MetadataBlock. This allows you to specif
             MmNetworkFilter networkFilter = MmNetworkFilter.All)
 ```
 
-`**Level` indicates whether: 
+`Level` indicates whether: 
 You want you message to execute only on the Node/Responder that received it,
 You want the message to propagate on children, or
 You want the message to go upwards instead, propagating through your direct ancestors.
 We provide a utility called MmLevelFilterHelper, that allows you to more easily get compound level filters (e.g., self + children).  
 
-**`Activ**e` is simply you want to execute only on active GameObjects, or all.
+`Active` is simply you want to execute only on active GameObjects, or all.
 Selected is undefined for the base MmRelayNode, but is used in derivations (MmRelaySwitchNode uses it to return the "current" responder in the responder list).
 Network allows you to indicate whether you want to be executed only on the network (bypassing local executing - very helpful if you need that), only locally, or both.
 
@@ -39,27 +39,28 @@ So you can specify pretty much the exact thing you want to pass along, and how i
 
 The receiving side (in a MmResponder class - usually derived from the MmBaseResponder) needs to have an MmInvoke function of it's own. It should look something like this:
 
-````public override void MmInvoke(MmMessageType msgType, MmMessage message)````
-        ````{````
-            ````switch ((My_MmMethodsEnum)message.MmMethod)````
-            ````{````
-                ````case My_MmMethodsEnum.ChangeState:````
-                    ````ChangeMyState(message as MmMessageBool);````
-                    ````break;````
-                ````case My_MmMethodsEnum.NewPosition:````
-                    ````HandlePosition(message as MmMessageVector3);````
-                    ````break;````
-                ````default:````
-                    ````base.MmInvoke(msgType, message);````
-                    ````break;````
-            ````}````
-        ````}````
+```
+public override void MmInvoke(MmMessageType msgType, MmMessage message)
+        {
+            switch ((My_MmMethodsEnum)message.MmMethod)
+            {
+                case My_MmMethodsEnum.ChangeState:
+                    ChangeMyState(message as MmMessageBool);
+                    break;
+                case My_MmMethodsEnum.NewPosition:
+                    HandlePosition(message as MmMessageVector3);
+                    break;
+                default:
+                    base.MmInvoke(msgType, message);
+                    break;
+            }
+        }
 
-````public void ChangeMyState(MmMessageBool msg)````
-````{````
-     ````bool myState = msg.value;````
-````}````
-
+public void ChangeMyState(MmMessageBool msg)
+{
+     bool myState = msg.value;
+}
+```
 And that's it from a Mercury-connection perspective. The ChangeMyState would be defined by you (like I do above). You can even just throw the handling code in the MmInvoke function (it wouldn't be particularly clean!). For the base message types, I usually provide the payload in a variable called value, but you'll want to check the particular class - the whole thing is commented so it should hopefully be straightforward.
 
-Now, technically speaking, you could even just implement the IMmResponder interface to make any class "respondable," but it will possibly break some things because of how Unity handles Interfaces exposed to the Editor, so I don't recommend it.
+Now, technically speaking, you could even just implement the `IMmResponder` interface to make any class "respondable," but it will possibly break some things because of how Unity handles Interfaces exposed to the Editor, so I don't recommend it.

@@ -13,7 +13,7 @@ Mercury sends MmMessages through MmRelayNodes to other MmRelayNodes and to MmRes
 * Each relay node can be connected to other downstream (child) or upstream (parent) relay nodes, as well as to responders
 * Responders on the same GameObject are automatically detected by the Relay Node and added to its Routing Table
 * Each relay node has a routing table that defines its relationship to other relay nodes (parent or child) and responders that belong to the same entity as the relay node (self).
-* Includes a number of expandable filters that will change how messages are routed
+   * Includes a number of expandable filters that will change how messages are routed
 * Can define order of message execution
    * Click and drag items in the routing table to re-order
 
@@ -32,6 +32,10 @@ The framework supports: bool, int, Vector3, Transform, etc.
 ### Mercury Metadata block
 A routing (Metadata) block is a collection of flags that are used by a relay node (i.e., the transport layer) to decide how to propagate the message through a Mercury network.
 
+## Mercury Invocation Method - MmInvoke
+* All Mercury messages get passed and handled using the MmInvoke Method
+* Called on a relay node, the node passes MmMessages (passed directly or converted from supported parameters passed into the function) to responders and other relay nodes
+* The programmer places their code in a responder's MmInvoke function
 
 # Get Mercury
 First start by downloading a copy of Mercury (please follow the instructions [here](https://github.com/ColumbiaCGUI/MercuryMessaging/wiki)).
@@ -52,4 +56,4 @@ Now let's create a script that can send a message through the relay node to it's
 
 In your project folder, create a new C# script. Let's name this "SceneController.cs." Open the file to edit.
 
-Let's add a 
+Let's add a few lines in the Update method to handle input.

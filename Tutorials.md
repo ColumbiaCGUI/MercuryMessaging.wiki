@@ -1,4 +1,4 @@
-https://github.com/ColumbiaCGUI/MercuryMessaging/wiki/Tutorial-7:-Task-Management
+[Return to Home](https://github.com/ColumbiaCGUI/MercuryMessaging/wiki)
 
 The following tutorials will take you from novice to expert in using Mercury Messaging. We recommend following tutorials 1-5 in order; you can look at tutorials 6-9 in any order.
 

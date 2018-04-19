@@ -8,7 +8,7 @@ Mercury, which is built on its own messaging protocol, defines two types of enti
 
 Let's cover some of those base topics first!
 
-## Mercury Relay Nodes - MmRelayNode
+## Mercury Relay Nodes - [MmRelayNode](https://columbiacgui.github.io/MercuryMessaging/html/class_mercury_messaging_1_1_mm_relay_node.html)
 * A relay node is a self-contained component and includes a list of connections, akin to a routing table in a traditional computer network
 * Each relay node can be connected to other downstream (child) or upstream (parent) relay nodes, as well as to responders
 * Responders on the same GameObject are automatically detected by the Relay Node and added to its Routing Table
@@ -17,7 +17,7 @@ Let's cover some of those base topics first!
 * Can define order of message execution
    * Click and drag items in the routing table to re-order
 
-## Mercury Responders - MmResponder
+## Mercury Responders - [MmResponder](https://columbiacgui.github.io/MercuryMessaging/html/class_mercury_messaging_1_1_mm_responder.html)
 * A responder is a component that can consume Mercury messages, typically by triggering a response function that is implemented by the application programmer, based on message type
 * Programmers can write custom responders to handle Mercury messages in the context of their application.
 
@@ -28,21 +28,21 @@ Let's cover some of those base topics first!
 * Can be agnostic to each other's data types or function definitions
 * Mercury message types (MmMethod) are internally stored as integer values
 * The base framework supports sending messages with the following payloads: 
-   * bool
-   * int
-   * float
-   * string
-   * Vector3 
-   * Vector4
-   * Transform (Mercury defines its own Transform structure, but we support conversions)
-   * TransformList (A list of the structure above)
-   * ByteArray
-   * Serializable (Pass your own classes as payload with little effort)
+   * [bool](https://columbiacgui.github.io/MercuryMessaging/html/class_mercury_messaging_1_1_mm_message_bool.html)
+   * [int](https://columbiacgui.github.io/MercuryMessaging/html/class_mercury_messaging_1_1_mm_message_int.html)
+   * [float](https://columbiacgui.github.io/MercuryMessaging/html/class_mercury_messaging_1_1_mm_message_float.html)
+   * [string](https://columbiacgui.github.io/MercuryMessaging/html/class_mercury_messaging_1_1_mm_message_string.html)
+   * [Vector3](https://columbiacgui.github.io/MercuryMessaging/html/class_mercury_messaging_1_1_mm_message_vector3.html) 
+   * [Vector4](https://columbiacgui.github.io/MercuryMessaging/html/class_mercury_messaging_1_1_mm_message_vector4.html)
+   * [Transform (Mercury defines its own Transform structure, but we support conversions)](https://columbiacgui.github.io/MercuryMessaging/html/class_mercury_messaging_1_1_mm_message_transform.html)
+   * [TransformList (A list of the structure above)](https://columbiacgui.github.io/MercuryMessaging/html/class_mercury_messaging_1_1_mm_message_transform_list.html)
+   * [ByteArray](https://columbiacgui.github.io/MercuryMessaging/html/class_mercury_messaging_1_1_mm_message_byte_array.html)
+   * [Serializable (Pass your own classes as payload with little effort)](https://columbiacgui.github.io/MercuryMessaging/html/class_mercury_messaging_1_1_mm_message_serializable.html)
 
-### Mercury Metadata block
+### Mercury Metadata block - [MmMetadataBlock](https://columbiacgui.github.io/MercuryMessaging/html/class_mercury_messaging_1_1_mm_metadata_block.html)
 A routing (Metadata) block is a collection of flags that are used by a relay node (i.e., the transport layer) to decide how to propagate the message through a Mercury network.
 
-## Mercury Invocation Method - MmInvoke
+## Mercury Invocation Method - [MmInvoke](https://columbiacgui.github.io/MercuryMessaging/html/interface_mercury_messaging_1_1_i_mm_responder.html#a28c17df0f0de94f789f83d472618110d)
 * All Mercury messages get passed and handled using the MmInvoke Method
 * Called on a relay node, the node passes MmMessages (passed directly or converted from supported parameters passed into the function) to responders and other relay nodes
 * The programmer places their code in a responder's MmInvoke function

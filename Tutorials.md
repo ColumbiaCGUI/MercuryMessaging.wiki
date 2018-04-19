@@ -1,5 +1,5 @@
 1. [Introduction to Mercury](https://github.com/ColumbiaCGUI/MercuryMessaging/wiki/Tutorial-1:-Introduction-to-Mercury-Messaging)
-2. [Basic Routing]()
+2. [Basic Routing](https://github.com/ColumbiaCGUI/MercuryMessaging/wiki/Basic-Routing)
 3. [Creating your own Mercury responders]()
 4. [Creating your own Mercury methods]()
 5. [Creating new Mercury Messages]()

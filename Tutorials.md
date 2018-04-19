@@ -10,4 +10,4 @@ The following tutorials will take you from novice to expert in using Mercury Mes
 6. [Switch Nodes and Advanced Routing](https://github.com/ColumbiaCGUI/MercuryMessaging/wiki/Tutorial-6:-Switch-Nodes-and-Advanced-Routing)
 7. [Task Management](https://github.com/ColumbiaCGUI/MercuryMessaging/wiki/Tutorial-7:-Task-Management)
 8. [Application State Management](https://github.com/ColumbiaCGUI/MercuryMessaging/wiki/Tutorial-8:-Application-State-Management)
-9. [Advanced Networking]()
+9. [Advanced Networking](https://github.com/ColumbiaCGUI/MercuryMessaging/wiki/Tutorial-9:-Advanced-Networking)

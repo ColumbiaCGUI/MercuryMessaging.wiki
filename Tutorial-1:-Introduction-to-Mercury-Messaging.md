@@ -89,3 +89,11 @@ bool active = true;
             }
          }
 ```
+
+# Test Scene
+That's all we need to get started.
+
+* Go back to your Unity scene and press Play.
+* Once the scene is started, press the space bar to toggle the spheres in the scene.
+
+Great job, you've prepared your first Mercury project! Mercury is highly customizable, so be sure to check out the other tutorials to see what else you can do. Additionally, please find [Mercury's documentation here](https://columbiacgui.github.io/MercuryMessaging/html/index.html).

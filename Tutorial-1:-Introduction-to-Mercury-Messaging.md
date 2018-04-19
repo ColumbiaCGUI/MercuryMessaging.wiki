@@ -52,8 +52,40 @@ We want the scene controller to listen to input from the keyboard, and then hide
    * Type in "MmRelayNode" - Select that component
 Your scene controller now has a relay node.
 
+We also need to make our spheres reactive to Mercury.
+* On each sphere, add a MmRelayNode and a MmBaseResponder to each node as well.
+   * We'll be using MmBaseResponders on our spheres, which can respond to a Message with the MmMethod.SetActive method.
+      * When a SetActive message is received, the responder invokes Unity's `setActive` method on the GameObject to enable/disable a GameObject
+      * NOTE: Mercury can still send Messages to disabled GameObjects
+
+# Message invocation
 Now let's create a script that can send a message through the relay node to it's children.
 
-In your project folder, create a new C# script. Let's name this "SceneController.cs." Open the file to edit.
+* In your project folder, create a new C# script. Let's name this "SceneController.cs." Open the file to edit.
+* Since this script isn't an MmResponder, let's get a handle to the MmRelayNode on the same object.
+* Create a member variable in the script to store the relay node. 
+* Also, create a member variable to store our current state.
 
-Let's add a few lines in the Update method to handle input.
+```
+MmRelayNode _myRelayNode;
+bool active = true;
+```
+
+* Your `Start` function should look like this:
+
+```
+        public void Start () {
+            _myRelayNode = GetComponent<MmRelayNode>();
+        }
+```
+
+* Let's add a few lines in the Update method to handle input. Once the space bar is pressed, a message will be sent to this object's own relay node. Your update method should look like this:
+```
+        void Update () {
+            if(Input.GetKeyDown(KeyCode.Space))
+            {
+                active = !active;
+                _myRelayNode.MmInvoke(MmMethod.SetActive, active);
+            }
+         }
+```

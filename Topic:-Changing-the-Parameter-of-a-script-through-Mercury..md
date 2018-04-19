@@ -1,3 +1,5 @@
+[Return to Home](https://github.com/ColumbiaCGUI/MercuryMessaging/wiki)
+
 Let's consider the simple example of changing a parameter in one script, from another, the easiest way with Mercury is to MmInvoke to the object (class, not Unity) you want, using either a Mercury Relay Node as an intermediary, or just MmInvoking the responder directly. In Mercury, literally everything happens through MmInvokes - both the internals of the framework and application-level implementations are built on it.
 
 So let's say you want to update a boolean, but you don't know the class structure of the receiving side, the call would look something like this:

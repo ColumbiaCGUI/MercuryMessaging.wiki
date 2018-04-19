@@ -38,7 +38,7 @@ Network allows you to indicate whether you want to be executed only on the netwo
 
 So you can specify pretty much the exact thing you want to pass along, and how it gets passed along. It is fully expandable (you can change even the core routing through derivations of `MmRelayNode` if you want, or just update how you want the selected filter to be handled, for example).
 
-The receiving side (in a MmResponder class - usually derived from the MmBaseResponder) needs to have an MmInvoke function of it's own. It should look something like this:
+The receiving side (in a `MmResponder` class - usually derived from the `MmBaseResponder`) needs to have an MmInvoke function of it's own. It should look something like this:
 
 ```
 public override void MmInvoke(MmMessageType msgType, MmMessage message)

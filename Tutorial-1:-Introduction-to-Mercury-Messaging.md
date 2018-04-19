@@ -1,4 +1,4 @@
-[Home](https://github.com/ColumbiaCGUI/MercuryMessaging/wiki)
+[Return to Home](https://github.com/ColumbiaCGUI/MercuryMessaging/wiki)
 
 This tutorial will guide you through the basics of Mercury Messaging. 
 

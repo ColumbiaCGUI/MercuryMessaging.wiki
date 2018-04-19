@@ -18,7 +18,19 @@ Mercury sends MmMessages through MmRelayNodes to other MmRelayNodes and to MmRes
    * Click and drag items in the routing table to re-order
 
 ## Mercury Responders - MmResponder
+* A responder is a component that can consume Mercury messages, typically by triggering a response function that is implemented by the application programmer, based on message type
+* Programmers can write custom responders to handle Mercury messages in the context of their application.
 
+## Mercury Messages - MmMessage
+* Mercury messages are passed along relay nodes and contain data that can be consumed by responders.
+   * Programmers can easily extend the message class to include custom data
+* Merges all forms of communication between components into a single representation
+* Can be agnostic to each other's data types or function definitions
+* Mercury message types (MmMethod) are internally stored as integer values
+The framework supports: bool, int, Vector3, Transform, etc.
+
+### Mercury Metadata block
+A routing (Metadata) block is a collection of flags that are used by a relay node (i.e., the transport layer) to decide how to propagate the message through a Mercury network.
 
 
 # Get Mercury

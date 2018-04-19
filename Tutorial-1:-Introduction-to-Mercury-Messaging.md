@@ -21,7 +21,7 @@ Let's cover some of those base topics first!
 * A responder is a component that can consume Mercury messages, typically by triggering a response function that is implemented by the application programmer, based on message type
 * Programmers can write custom responders to handle Mercury messages in the context of their application.
 
-## Mercury Messages - MmMessage
+## Mercury Messages - [MmMessage](https://columbiacgui.github.io/MercuryMessaging/html/class_mercury_messaging_1_1_mm_message.html)
 * Mercury messages are passed along relay nodes and contain data that can be consumed by responders.
    * Programmers can easily extend the message class to include custom data
 * Merges all forms of communication between components into a single representation

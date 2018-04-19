@@ -1,1 +1,0 @@
-In this tutorial, you'll create your own Mercury Responders.

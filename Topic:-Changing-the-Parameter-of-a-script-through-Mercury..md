@@ -33,7 +33,7 @@ The last part of the MmInvoke with the MetadataBlock. This allows you to specify
 We provide a utility called `MmLevelFilterHelper`, that allows you to more easily get compound level filters (e.g., self + children).  
 
 `Active` is simply you want to execute only on active GameObjects, or all.
-Selected is undefined for the base MmRelayNode, but is used in derivations (MmRelaySwitchNode uses it to return the "current" responder in the responder list).
+Selected is undefined for the base `MmRelayNode`, but is used in derivations (`MmRelaySwitchNode` uses it to return the "current" responder in the responder list).
 Network allows you to indicate whether you want to be executed only on the network (bypassing local executing - very helpful if you need that), only locally, or both.
 
 So you can specify pretty much the exact thing you want to pass along, and how it gets passed along. It is fully expandable (you can change even the core routing through derivations of `MmRelayNode` if you want, or just update how you want the selected filter to be handled, for example).

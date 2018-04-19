@@ -21,7 +21,7 @@ The last part of the MmInvoke with the MetadataBlock. This allows you to specify
             MmLevelFilter levelFilter = MmLevelFilterHelper.SelfAndChildren,
             MmActiveFilter activeFilter = MmActiveFilter.Active,
             MmSelectedFilter selectedFilter = MmSelectedFilter.All,
-            MmNetworkFilter networkFilter = MmNetworkFilter.All)
+            MmNetworkFilter networkFilter = MmNetworkFilter.All
 ```
 
 `Level` indicates whether: 

@@ -89,4 +89,4 @@ We're ready to test.
 
 Awesome, you have explored basic routing!
 
-In the [next tutorial](https://github.com/ColumbiaCGUI/MercuryMessaging/wiki/Tutorial-2:-Basic-Routing) we'll explore some basic routing with Mercury.
+In the [next tutorial](https://github.com/ColumbiaCGUI/MercuryMessaging/wiki/Tutorial-3:-Creating-your-own-Mercury-responders) you'll create your own responders.

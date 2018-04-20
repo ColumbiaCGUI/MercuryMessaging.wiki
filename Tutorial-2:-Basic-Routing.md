@@ -69,15 +69,17 @@ Your update method should look like this:
             if(Input.GetKeyDown(KeyCode.Space))
             {
                 activeUp = !activeUp;
-                _myRelayNode.MmInvoke(MmMethod.SetActive, activeUp);
+                _myRelayNode.MmInvoke(MmMethod.SetActive, activeUp));
             }
             else if(Input.GetKeyDown(KeyCode.Enter))
             {
                 activeDown = !activeDown;
-                _myRelayNode.MmInvoke(MmMethod.SetActive, activeDown);
+                _myRelayNode.MmInvoke(MmMethod.SetActive, activeDown));
             }
          }
 ```
+
+This uses the default routing block provided by Mercury. 
 
 # Test Scene
 We're ready to test.
@@ -86,6 +88,25 @@ We're ready to test.
 * Once the scene is started: 
    * Press the space bar to toggle the Sphere in the scene.
    * Press the enter button to toggle the Cube in the scene.
+
+
+
+```
+        void Update () {
+            if(Input.GetKeyDown(KeyCode.Space))
+            {
+                activeUp = !activeUp;
+                _myRelayNode.MmInvoke(MmMethod.SetActive, activeUp,
+                   new MmMetadataBlock(MmLevelFilter.Child, MmActiveFilter.All));
+            }
+            else if(Input.GetKeyDown(KeyCode.Enter))
+            {
+                activeDown = !activeDown;
+                _myRelayNode.MmInvoke(MmMethod.SetActive, activeDown,
+                   new MmMetadataBlock(MmLevelFilter.Parent, MmActiveFilter.All));
+            }
+         }
+```
 
 Awesome, you have explored basic routing!
 

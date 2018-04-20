@@ -35,7 +35,7 @@ to those components. Basic MmRelayNodes don't use this for routing. The [MmRelay
    * Now select the Cylinder, create a new entry in the routing table, and drag-and-drop the sphere GameObject into the behavior field.
    * Great! You've set up the relationships in the Mercury hierarchy.
 * Next, we'll need to add some MmBaseResponders to the Cylinder and Sphere.
-
+    * Select each GameObject, then **Add Component**, then type MmBaseResponder.
 
 # Message invocation
 Now let's create a script that can send a message through the relay node to it's children.

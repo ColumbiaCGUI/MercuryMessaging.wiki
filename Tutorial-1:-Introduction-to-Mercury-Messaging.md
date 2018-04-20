@@ -113,6 +113,11 @@ bool active = true;
          }
 ```
 
+In this example, the `MmInvoke` is sending a message with the following:
+* Method: `MmMethod.SetActive`
+* Payload: `boolean active`
+* MetadataBlock: Simple routing to all active children. 
+
 # Test Scene
 That's all we need to get started.
 

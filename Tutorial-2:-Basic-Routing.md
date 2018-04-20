@@ -22,3 +22,17 @@ to those components. Basic MmRelayNodes don't use this for routing. The [MmRelay
    * LocalOnly
    * NetworkOnly
    * Both
+
+# Scene set-up
+* To get started, open up the Tutorial 2 base scene.
+* The scene contains 3 objects: a Cube, Cylinder, and Sphere.
+   * Start by adding a MmRelayNode to each item (select each item, then **Add Component**, then type MmRelayNode).
+* Now we'll want to set up a basic Mercury hierarchy. The cube will be the parent of the Cylinder, which in turn is a parent of the Sphere.
+   * Select the cube
+   * Press the "+" button in the routing table, and then drag-and-drop the Cylinder GameObject onto the empty behavior field for the newly created row. 
+   * You should see that the name field is taken from the GameObject name automatically. Additionally, the item is labeled a "Child" level item. 
+       * You can change the name if you want.
+   * Now select the Cylinder, create a new entry in the routing table, and drag-and-drop the sphere GameObject into the behavior field.
+   * Great! You've set up the relationships in the Mercury hierarchy.
+* Next, we'll need to 
+

@@ -67,13 +67,13 @@ We also need to make our spheres reactive to Mercury.
       * When a SetActive message is received, the responder invokes Unity's `setActive` method on the GameObject to enable/disable a GameObject
       * NOTE: Mercury can still send Messages to disabled GameObjects
 
-* Now we'll want to set up a basic Mercury hierarchy. The SceneController will be the "parent" of both spheres.
-   * Select the SceneController
-   * Press the "+" button in the routing table, and then drag-and-drop one of the Sphere GameObjects onto the empty behavior field for the newly created row. 
-   * You should see that the name field is taken from the GameObject name automatically. Additionally, the item is labeled a "Child" level item. 
-       * You can change the name if you want.
-   * Do the same for the second sphere.
-   * Great! You've set up the relationships in the Mercury hierarchy.
+Now we'll want to set up a basic Mercury hierarchy. The SceneController will be the "parent" of both spheres.
+ * Select the SceneController
+ * Press the "+" button in the routing table, and then drag-and-drop one of the Sphere GameObjects onto the empty behavior field for the newly created row. 
+ * You should see that the name field is taken from the GameObject name automatically. Additionally, the item is labeled a "Child" level item. 
+    * You can change the name if you want.
+ * Do the same for the second sphere.
+ * Great! You've set up the relationships in the Mercury hierarchy.
 
 Now let's create a script that can send a message through the relay node to it's children.
 * In your project folder, create a new C# script. Let's name this "SceneController.cs." 

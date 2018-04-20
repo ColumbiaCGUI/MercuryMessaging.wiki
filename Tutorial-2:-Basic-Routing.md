@@ -13,7 +13,7 @@ Messages contain a MetadataBlock which defines a number of variables used by Rel
    * ActiveOnly
    * All 
 * Selected flag: It enables the programmer to define one or more components as selected and pass messages only
-to those components. Basic MmRelayNodes don't use this for routing. The [MmRelaySwitchNode](https://columbiacgui.github.io/MercuryMessaging/html/class_mercury_messaging_1_1_mm_relay_switch_node.html), described below, which allows only one of the children of the relay node to be selected at a given time and passes messages to only that selected child.
+to those components. Basic MmRelayNodes don't use this for routing. The [MmRelaySwitchNode](https://columbiacgui.github.io/MercuryMessaging/html/class_mercury_messaging_1_1_mm_relay_switch_node.html), described in [Tutorial 6](https://github.com/ColumbiaCGUI/MercuryMessaging/wiki/Tutorial-6:-Switch-Nodes-and-Advanced-Routing), allows only one of the children of the relay node to be selected at a given time and passes messages to only that selected child. Supported values:
    * SelectedOnly
    * All
 * Mercury tags. Are an enumerated set of application-specific flags. By default, messages are assigned the “everything” tag and are propagated to all responders without paying attention to this flag. Setting this flag to anything other than the default value allows the programmer to limit responders to those that have the matching tag assigned in the routing table.

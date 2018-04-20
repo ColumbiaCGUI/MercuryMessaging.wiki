@@ -34,5 +34,5 @@ to those components. Basic MmRelayNodes don't use this for routing. The [MmRelay
        * You can change the name if you want.
    * Now select the Cylinder, create a new entry in the routing table, and drag-and-drop the sphere GameObject into the behavior field.
    * Great! You've set up the relationships in the Mercury hierarchy.
-* Next, we'll need to 
+* Next, we'll need to add some MmBaseResponders to the Cylinder and Sphere.
 

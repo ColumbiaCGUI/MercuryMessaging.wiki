@@ -60,7 +60,7 @@ We want the scene controller to listen to input from the keyboard, and then hide
 * Let's add a Mercury Relay Node to the scene controller. First select the scene controller.
    * Select **Add Component**
    * Type in "MmRelayNode" - Select that component
-Your scene controller now has a relay node.
+Your SceneController GameObject also needs a relay node, so let's add one, as above.
 
 We also need to make our spheres reactive to Mercury.
 * On each sphere, add a MmRelayNode and a MmBaseResponder to each node as well.
@@ -68,10 +68,13 @@ We also need to make our spheres reactive to Mercury.
       * When a SetActive message is received, the responder invokes Unity's `setActive` method on the GameObject to enable/disable a GameObject
       * NOTE: Mercury can still send Messages to disabled GameObjects
 
-# Message invocation
 Now let's create a script that can send a message through the relay node to it's children.
+* In your project folder, create a new C# script. Let's name this "SceneController.cs." 
+* Add this script to the SceneController GameObject.
 
-* In your project folder, create a new C# script. Let's name this "SceneController.cs." Open the file to edit.
+# Message invocation
+We'll now prepare to handle this 
+* Open the SceneController.cs file to edit.
 * Since this script isn't an MmResponder, let's get a handle to the MmRelayNode on the same object.
 * Create a member variable in the script to store the relay node. 
 * Also, create a member variable to store our current state.

@@ -36,3 +36,37 @@ to those components. Basic MmRelayNodes don't use this for routing. The [MmRelay
    * Great! You've set up the relationships in the Mercury hierarchy.
 * Next, we'll need to add some MmBaseResponders to the Cylinder and Sphere.
 
+
+# Message invocation
+Now let's create a script that can send a message through the relay node to it's children.
+
+* In your project folder, create a new C# script. Let's name this "SceneController.cs." Open the file to edit.
+* Since this script isn't an MmResponder, let's get a handle to the MmRelayNode on the same object.
+* Create a member variable in the script to store the relay node. 
+* Also, create a member variable to store our current state.
+
+```
+MmRelayNode _myRelayNode;
+bool active = true;
+```
+
+* Your `Start` function should look like this:
+
+```
+        public void Start () {
+            _myRelayNode = GetComponent<MmRelayNode>();
+        }
+```
+
+* Let's add a few lines in the Update method to handle input. Once the space bar is pressed, a message will be sent to this object's own relay node. Your update method should look like this:
+```
+        void Update () {
+            if(Input.GetKeyDown(KeyCode.Space))
+            {
+                active = !active;
+                _myRelayNode.MmInvoke(MmMethod.SetActive, active);
+            }
+         }
+```
+
+

@@ -28,7 +28,7 @@ to those components. Basic MmRelayNodes don't use this for routing. The [MmRelay
 * To get started, open up the Tutorial 2 base scene.
 * The scene contains 3 objects: a Cube, Cylinder, and Sphere.
    * Start by adding a MmRelayNode to each item (select each item, then **Add Component**, then type MmRelayNode).
-* Now we'll want to set up a basic Mercury hierarchy. The cube will be the parent of the Cylinder, which in turn is a parent of the Sphere.
+* Now we'll want to set up the Mercury hierarchy. The cube will be the parent of the Cylinder, which in turn is a parent of the Sphere.
    * Select the cube
    * Press the "+" button in the routing table, and then drag-and-drop the Cylinder GameObject onto the empty behavior field for the newly created row. 
    * You should see that the name field is taken from the GameObject name automatically. Additionally, the item is labeled a "Child" level item. 
@@ -44,11 +44,12 @@ Now let's create a script that can send a message through the relay node to it's
 * In your project folder, create a new C# script. Let's name this "SceneController.cs." Open the file to edit.
 * Since this script isn't an MmResponder, let's get a handle to the MmRelayNode on the same object.
 * Create a member variable in the script to store the relay node. 
-* Also, create a member variable to store our current state.
+* Also, create two member variables to store our current state, per direction.
 
 ```
 MmRelayNode _myRelayNode;
-bool active = true;
+bool activeUp = true;
+bool activeDown = true;
 ```
 
 * Your `Start` function should look like this:
@@ -59,13 +60,21 @@ bool active = true;
         }
 ```
 
-* Let's add a few lines in the Update method to handle input. Once the space bar is pressed, a message will be sent to this object's own relay node. Your update method should look like this:
+* Let's add a few lines in the Update method to handle input. 
+   * If the space bar is pressed, a message will be sent to this object's childrens' relay nodes. 
+   * If the enter button is pressed, a message will be sent to this object's parents' relay nodes.
+Your update method should look like this:
 ```
         void Update () {
             if(Input.GetKeyDown(KeyCode.Space))
             {
-                active = !active;
-                _myRelayNode.MmInvoke(MmMethod.SetActive, active);
+                activeUp = !activeUp;
+                _myRelayNode.MmInvoke(MmMethod.SetActive, activeUp);
+            }
+            else if(Input.GetKeyDown(KeyCode.Enter))
+            {
+                activeDown = !activeDown;
+                _myRelayNode.MmInvoke(MmMethod.SetActive, activeDown);
             }
          }
 ```

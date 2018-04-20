@@ -4,6 +4,7 @@ In this tutorial, we'll explore some basic routing options with Mercury Messagin
 
 Mercury Messages are highly customizable. Both in terms of payload of the message and routing capabilities.
 
+# Messaging Routing: [MmMetadataBlock](https://columbiacgui.github.io/MercuryMessaging/html/class_mercury_messaging_1_1_mm_metadata_block.html)
 Messages contain a MetadataBlock which defines a number of variables used by Relay Nodes in routing decisions.
 * Level flag: In the relay node’s routing table, other relay nodes can be either “child” or “parent,” with responders always designated as “self.”  Can include one or more of: 
    * Children

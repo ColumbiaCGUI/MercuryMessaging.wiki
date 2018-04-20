@@ -79,4 +79,14 @@ Your update method should look like this:
          }
 ```
 
+# Test Scene
+We're ready to test.
 
+* Go back to your Unity scene and press Play.
+* Once the scene is started: 
+   * Press the space bar to toggle the Sphere in the scene.
+   * Press the enter button to toggle the Cube in the scene.
+
+Awesome, you have explored basic routing!
+
+In the [next tutorial](https://github.com/ColumbiaCGUI/MercuryMessaging/wiki/Tutorial-2:-Basic-Routing) we'll explore some basic routing with Mercury.

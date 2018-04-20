@@ -107,7 +107,8 @@ bool active = true;
             if(Input.GetKeyDown(KeyCode.Space))
             {
                 active = !active;
-                _myRelayNode.MmInvoke(MmMethod.SetActive, active);
+                _myRelayNode.MmInvoke(MmMethod.SetActive, active,
+                   new MmMetadataBlock(MmLevelFilter.Child, MmActiveFilter.All));
             }
          }
 ```

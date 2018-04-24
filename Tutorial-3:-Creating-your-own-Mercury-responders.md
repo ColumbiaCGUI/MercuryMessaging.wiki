@@ -23,39 +23,16 @@ The code below is the MmBaseResponder's override of the function. When you deriv
 
             switch (type)
             {
-                case MmMethod.NoOp:
-                    break;
                 case MmMethod.SetActive:
                     var messageBool = (MmMessageBool) message;
                     SetActive(messageBool.value);
                     break;
-                case MmMethod.Refresh:
-                    var messageTransform = (MmMessageTransformList) message;
-                    Refresh(messageTransform.transforms);
-                    break;
                 case MmMethod.Initialize:
                     Initialize();
                     break;
-                case MmMethod.Switch:
-                    var messageString = (MmMessageString) message;
-                    Switch(messageString.value);
-                    break;
-                case MmMethod.Complete:
-                    var messageCompleteBool = (MmMessageBool)message;
-                    Complete(messageCompleteBool.value);
-                    break;
-                case MmMethod.TaskInfo:
-                    var messageSerializable = (MmMessageSerializable)message;
-                    ApplyTaskInfo(messageSerializable.value);
-                    break;
-                case MmMethod.Message:
-                    ReceivedMessage(message);
-                    break;
+                {...}
                 case MmMethod.MessageBool:
                     ReceivedMessage((MmMessageString)message);
-                    break;
-                case MmMethod.MessageByteArray:
-                    ReceivedMessage((MmMessageByteArray)message);
                     break;
                 case MmMethod.MessageFloat:
                     ReceivedMessage((MmMessageFloat)message);
@@ -63,27 +40,7 @@ The code below is the MmBaseResponder's override of the function. When you deriv
                 case MmMethod.MessageInt:
                     ReceivedMessage((MmMessageInt)message);
                     break;
-                case MmMethod.MessageSerializable:
-                    ReceivedMessage((MmMessageSerializable)message);
-                    break;
-                case MmMethod.MessageString:
-                    ReceivedMessage((MmMessageString)message);
-					break;
-                case MmMethod.MessageTransform:
-                    ReceivedMessage((MmMessageTransform)message);
-                    break;
-                case MmMethod.MessageTransformList:
-                    ReceivedMessage((MmMessageTransformList)message);
-                    break;
-                case MmMethod.MessageVector3:
-                    ReceivedMessage((MmMessageVector3)message);
-                    break;
-                case MmMethod.MessageVector4:
-                    ReceivedMessage((MmMessageVector4)message);
-                    break;
-                default:
-                    Debug.Log(message.MmMethod.ToString());
-                    throw new ArgumentOutOfRangeException();
+                {...}
             }
         }
 ```

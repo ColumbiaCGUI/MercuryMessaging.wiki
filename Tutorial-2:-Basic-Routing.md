@@ -89,6 +89,16 @@ We're ready to test.
    * Press the space bar to toggle the Sphere in the scene.
    * Press the enter button to toggle the Cube in the scene.
 
+With the code we have, we'll run into certain issues.
+* We can only affect the child object, the Sphere.
+* We also can't turn it back on.
+   * This is because we didn't specify a metadata block. We're relying on the default one, which sends a message to "self" and "children" level responders and relay nodes. Additionally, it routes only to objects whose GameObjects are enabled. Obviously, once we've sent a SetActive:false message, the GameObject will be off and the next call won't execute on it by default.
+
+Let's fix that.
+
+# The Metadata Block
+We'll want to add a metadata block to each MmInvoke.
+In both calls, we'll want to make sure we set the ActiveFilter parameter to true.
 
 
 ```
@@ -107,6 +117,16 @@ We're ready to test.
             }
          }
 ```
+
+#Test Again
+Let's test again.
+
+* Go back to your Unity scene and press Play.
+* Once the scene is started: 
+   * Press the space bar to toggle the Sphere in the scene.
+   * Press the enter button to toggle the Cube in the scene.
+
+Now toggling is working properly.
 
 Awesome, you have explored basic routing!
 

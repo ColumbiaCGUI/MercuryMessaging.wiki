@@ -43,4 +43,9 @@ The code below is the MmBaseResponder's override of the function. When you deriv
                 {...}
             }
         }
+
+        public virtual void SetActive(bool active)
+        {
+            gameObject.SetActive(active);
+        }
 ```

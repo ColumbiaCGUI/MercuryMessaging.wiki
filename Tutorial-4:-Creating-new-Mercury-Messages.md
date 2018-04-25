@@ -193,10 +193,12 @@ Next, add the following code to the Update method in T4_InputHandler.cs:
 We need to be able to react to our new message type.
 
 Let's create a method that can change the color of the object:
+```
 public void ChangeColor(Color col)
 {
     GetComponent<MeshRenderer>().material.color = col;
 }
+```
 
 We also need to override the MmBaseResponder's MmInvoke. We will respond to our new color message type:
 

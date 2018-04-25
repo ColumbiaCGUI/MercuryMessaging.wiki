@@ -47,7 +47,8 @@ MmMessageString ms = new MmMessageString(
 ```
 
 ## Default, Framework-provided message types
-Mercury
+Mercury provides the following messages types:
+
 
 # [MmMessageSerializable](https://columbiacgui.github.io/MercuryMessaging/html/class_mercury_messaging_1_1_mm_message_serializable.html)
 We provide a special derivation of MmMessage that includes as payload a handle to an implementation of the [IMmSerializable](https://columbiacgui.github.io/MercuryMessaging/html/interface_mercury_messaging_1_1_task_1_1_i_mm_serializable.html) interface. 

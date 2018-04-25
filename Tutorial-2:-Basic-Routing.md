@@ -1,4 +1,4 @@
-[Return to Home](https://github.com/ColumbiaCGUI/MercuryMessaging/wiki)
+[Return to Tutorials](https://github.com/ColumbiaCGUI/MercuryMessaging/wiki/Tutorials)
 
 In this tutorial, we'll explore some basic routing options with Mercury Messaging.
 

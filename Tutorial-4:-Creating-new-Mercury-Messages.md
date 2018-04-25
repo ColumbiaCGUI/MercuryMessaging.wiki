@@ -26,7 +26,7 @@ When you create your own message types, you'll need to override 3 methods to ens
 ## Constructing a Mercury Message
 Note: The [MmInvoke](https://columbiacgui.github.io/MercuryMessaging/html/interface_mercury_messaging_1_1_i_mm_responder.html#a28c17df0f0de94f789f83d472618110d) method takes a MmMessage as a parameter. MmRelayNodes include a number of utility overrides of MmInvoke that take supported payload (such as string, int, float, etc.) and automatically generate new messages, to simplify development.
 
-All of the default Mercury message types support construction of the message by constructor, where the parameters of the constructor are used to create the payload. For example, in creating a string message:
+All of the default Mercury message types support construction of the message by constructor, where the parameters of the constructor are used to create the payload. For example, in creating a [string message](https://columbiacgui.github.io/MercuryMessaging/html/class_mercury_messaging_1_1_mm_message_string.html):
 ```
 MmMessageString ms = new MmMessageString(
    "hello_world", //string payload

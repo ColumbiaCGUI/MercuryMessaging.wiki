@@ -88,6 +88,11 @@ We'll need a few new scripts. Create the following T4_InputHandler.cs, T4_Cylind
 # Set up our input handler
 In the Sphere input handler, we'll want to detect various key presses and change the color of the cylinder accordingly.
 
+First, make this class a derivation of MmBaseResponder:
+```
+
+```
+
 Add the following code to the Update method in T4_InputHandler.cs:
 
 ```

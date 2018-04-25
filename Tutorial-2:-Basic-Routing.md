@@ -1,5 +1,7 @@
 [Return to Tutorials](https://github.com/ColumbiaCGUI/MercuryMessaging/wiki/Tutorials)
 
+![Basic scene layout with 3 objects.](https://github.com/ColumbiaCGUI/MercuryMessaging/wiki/Images/Tutorial2/Tutorial2.png)
+
 In this tutorial, we'll explore some basic routing options with Mercury Messaging.
 
 Mercury Messages are highly customizable. Both in terms of payload of the message and routing capabilities.
@@ -42,6 +44,7 @@ to those components. Basic MmRelayNodes don't use this for routing. The [MmRelay
 Now let's create a script that can send a message through the relay node to it's children.
 
 * In your project folder, create a new C# script. Let's name this "T2_SceneController.cs." Open the file to edit.
+* Add this component to the cylinder object.
 * Since this script isn't an MmResponder, let's get a handle to the MmRelayNode on the same object.
 * Create a member variable in the script to store the relay node. 
 * Also, create two member variables to store our current state, per direction.

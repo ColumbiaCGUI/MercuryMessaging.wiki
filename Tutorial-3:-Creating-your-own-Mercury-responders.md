@@ -197,4 +197,4 @@ Press spacebar - the sphere will fall, and when it collides with the ground, the
 
 Congratulations, you've created your own Responder!
 
-In the next tutorial, we're going to create our own Messages.
+In the [next tutorial](https://github.com/ColumbiaCGUI/MercuryMessaging/wiki/Tutorial-4:-Creating-new-Mercury-Messages), we're going to create our own Messages.

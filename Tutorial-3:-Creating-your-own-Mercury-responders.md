@@ -49,3 +49,27 @@ The code below is the MmBaseResponder's override of the function. When you deriv
             gameObject.SetActive(active);
         }
 ```
+
+# [MmMethod](https://columbiacgui.github.io/MercuryMessaging/html/namespace_mercury_messaging.html#a7bf6fb9e3027456756c46250d5c54c1e) - Message Type Identifiers
+One thing you may have noticed in the code in the previous section is the switch on a value of type MmMethod.
+
+To help you in handling messages, Mercury allows you to pass messages with a method name, "MmMethod." This is simply an enum. Mercury provides the following types:
+* NoOp = 0
+* Initialize = 1
+* SetActive = 2
+* Refresh = 3
+* Switch = 4
+* Complete = 5
+* TaskInfo = 6
+* Message = 7
+* MessageBool = 8
+* MessageByteArray = 9
+* MessageFloat = 10
+* MessageInt = 11
+* MessageSerializable = 12
+* MessageString = 13
+* MessageTransform = 14 
+* MessageTransformList = 15
+* MessageVector3 = 16
+* MessageVector4 = 17
+* Transform = 18

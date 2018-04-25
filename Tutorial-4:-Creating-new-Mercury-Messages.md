@@ -90,52 +90,6 @@ We'll need a few new scripts. Create the following T4_InputHandler.cs, T4_Cylind
 * Drag, or Add-Component T4_CylinderResponder.cs onto Cylinder.
 * Drag, or Add-Component T4_UIResponder.cs onto UIPanel.
 
-# Set up our input handler
-In the Sphere input handler, we'll want to detect various key presses and change the color of the cylinder accordingly.
-Start by opening the T4_InputHandler.cs file.
-
-First, add the following method enum above the class:
-```
-public enum T4_myMethods
-{
-   UpdateColor = 100,
-   UpdateUI
-}
-```
-
-And in anticipation of our new message type, also add the following message type enum above the class:
-```
-public enum T4_myMsgTypes
-{
-   Color = 1100
-}
-```
-
-Now, make this class a derivation of MmBaseResponder:
-```
-public class T4_InputHandler : MmBaseResponder {
-```
-
-Next, add the following code to the Update method in T4_InputHandler.cs:
-
-```
-            if (Input.GetKeyDown(KeyCode.Alpha1))
-            {
-                GetRelayNode().MmInvoke(MmMethod.UpdateColor, new Color(1,0,0,1),
-                    new MmMetadataBlock(MmLevelFilter.Child));
-            }
-            if (Input.GetKeyDown(KeyCode.Alpha2))
-            {
-                GetRelayNode().MmInvoke(MmMethod.UpdateObject, new Color(0,1,0,1),
-                    new MmMetadataBlock(MmLevelFilter.Child));
-            }
-            if (Input.GetKeyDown(KeyCode.Alpha3))
-            {
-                GetRelayNode().MmInvoke(MmMethod.UpdateObject, new Color(0,0,1,1),
-                    new MmMetadataBlock(MmLevelFilter.Child));
-            }
-```
-
 # New Color Message
 Open the T4_ColorMessage.cs script.
 
@@ -183,5 +137,85 @@ Now, you can also override the Copy, Serialize, and Deserialize message. Please 
 	}
 ```
 
+# Set up our input handler
+In the Sphere input handler, we'll want to detect various key presses and change the color of the cylinder accordingly.
+Start by opening the T4_InputHandler.cs file.
+
+First, add the following method enum above the class:
+```
+public enum T4_myMethods
+{
+   UpdateColor = 100,
+   UpdateUI
+}
+```
+
+And in anticipation of our new message type, also add the following message type enum above the class:
+```
+public enum T4_myMsgTypes
+{
+   Color = 1100
+}
+```
+
+Now, make this class a derivation of MmBaseResponder:
+```
+public class T4_InputHandler : MmBaseResponder {
+```
+
+Next, add the following code to the Update method in T4_InputHandler.cs:
+
+```
+            if (Input.GetKeyDown(KeyCode.Alpha1))
+            {
+                GetRelayNode().MmInvoke(MmMethod.UpdateColor, 
+                    new T4_ColorMessage(new Color(1,0,0,1)),
+                    (MmMessageType) T4_myMsgTypes.Color,
+                    new MmMetadataBlock(MmLevelFilter.Child));
+            }
+            if (Input.GetKeyDown(KeyCode.Alpha2))
+            {
+                GetRelayNode().MmInvoke(MmMethod.UpdateColor, 
+                    new T4_ColorMessage(new Color(0,1,0,1)),
+                    (MmMessageType) T4_myMsgTypes.Color,
+                    new MmMetadataBlock(MmLevelFilter.Child));
+            }
+            if (Input.GetKeyDown(KeyCode.Alpha3))
+            {
+                GetRelayNode().MmInvoke(MmMethod.UpdateColor, 
+                    new T4_ColorMessage(new Color(0,0,1,1)),
+                    (MmMessageType) T4_myMsgTypes.Color,
+                    new MmMetadataBlock(MmLevelFilter.Child));
+            }
+ ```
+
 # CylinderResponder - Reacting to color message
 We need to be able to react to our new message type.
+
+Let's create a method that can change the color of the object:
+public void ChangeColor(Color col)
+{
+    GetComponent<MeshRenderer>().material.color = col;
+}
+
+We also need to override the MmBaseResponder's MmInvoke. We will respond to our new color message type:
+
+```
+public override void MmInvoke(MmMessageType msgType, MmMessage message)
+{
+     var type = message.MmMethod;
+
+     switch (type)
+     {
+         case ((T4_myMethods)MmMethod).UpdateColor:
+            Color col = ((T4_ColorMessage)message).value;
+            ChangeColor(col);
+            break;
+         default:
+            base.MmInvoke ();
+            break;
+     }
+}
+```
+
+That's it, let's test again.

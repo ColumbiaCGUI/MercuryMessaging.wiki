@@ -28,7 +28,22 @@ Note: The [MmInvoke](https://columbiacgui.github.io/MercuryMessaging/html/interf
 
 All of the default Mercury message types support construction of the message by constructor, where the parameters of the constructor are used to create the payload. For example, in creating a string message:
 ```
-MmMessageString ms = new MmMessageString("hello_world", MmMethod.MessageString, new MmMetadataBlock(MmLevelFilter.Child, MmActiveFilter.All, MmSelectedFilter.All, MmNetworkFilter.All))
+MmMessageString ms = new MmMessageString(
+   "hello_world", //string payload
+);
+```
+But you could also define it in much more detail:
+```
+MmMessageString ms = new MmMessageString(
+   "hello_world", //string payload
+   MmMethod.MessageString, //MmMethod method type
+   new MmMetadataBlock( //Metadata block
+      MmLevelFilter.Child, //Send to children
+      MmActiveFilter.All, //Send to all relay nodes, regardless of GameObject active status
+      MmSelectedFilter.All, //Send to all relay nodes, including "unselected" objects
+      MmNetworkFilter.All //Send to all local and networked nodes
+   )
+);
 ```
 
 # [MmMessageSerializable](https://columbiacgui.github.io/MercuryMessaging/html/class_mercury_messaging_1_1_mm_message_serializable.html)

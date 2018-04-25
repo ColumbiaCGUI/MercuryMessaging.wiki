@@ -145,7 +145,7 @@ Above the class definition, add the following:
 ```
 public enum myMethods
 {
-	Collision
+	Collision = 100
 }
 ```
 

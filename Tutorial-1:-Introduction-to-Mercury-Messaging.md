@@ -1,5 +1,7 @@
 [Return to Tutorials](https://github.com/ColumbiaCGUI/MercuryMessaging/wiki/Tutorials)
 
+![Basic scene layout](https://github.com/ColumbiaCGUI/MercuryMessaging/wiki/Images/Tutorial1/Tutorial1.png)
+
 This tutorial will guide you through the basics of Mercury Messaging. 
 
 We're going to start by creating a simple scene that will allow us to show and hide a number of items in the scene.

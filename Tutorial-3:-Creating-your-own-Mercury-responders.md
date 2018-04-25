@@ -79,4 +79,7 @@ Since this is simply an enum, you can define your own method types. When you pas
 myRelayNode.MmInvoke((MmMethod)MyMethods.Method1, myMessage);
 ```
 
-We recommend starting your method values above 100 so that you can use derive from MmBaseResponders without clashing with the handling of the base message types.
+We recommend starting your method values above 100, so that you can use derive from MmBaseResponders without clashing with the handling of the base message types.
+
+# Scene set up
+Open 

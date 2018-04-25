@@ -73,3 +73,10 @@ To help you in handling messages, Mercury allows you to pass messages with a met
 * MessageVector3 = 16
 * MessageVector4 = 17
 * Transform = 18
+
+Since this is simply an enum, you can define your own method types. When you pass your method enum or direct number to an MmInvoke, just cast it to MmMethod, like so:
+```
+myRelayNode.MmInvoke((MmMethod)MyMethods.Method1, myMessage);
+```
+
+We recommend starting your method values above 100 so that you can use derive from MmBaseResponders without clashing with the handling of the base message types.

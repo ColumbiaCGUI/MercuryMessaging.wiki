@@ -69,17 +69,41 @@ As with derivations of MmMessage, you need to implement the following:
 Using MmSerializable allows you to turn your own classes into MmMessages!
 
 # Scene set up
-In this scene, we'll want to use an override of a MmBaseMethod, in our own derivation, to enable gravity on a sphere so that it drops on the ground. When the sphere collides with the ground, it will send a new message to the InputHandler, which will change its color.
-
-we'll want to use an override of a MmBaseMethod, in our own derivation, to enable gravity on a sphere so that it drops on the ground.
+In this scene, we will synchronize the color of two objects by transmitting a new color message. Additionally, we'll wrap a data object in a serializable message and send that to a data UI panel to be displayed.
 
 To get started, open up the Tutorial 3 base scene.
-The scene contains 3 objects: a sphere, a ground plane, and an InputHandler GameObject. The sphere has a rigid body component and a collider. The Ground object also has a collider. 
+The scene contains 3 objects: a sphere, a cylinder, and a UI panel. 
 
 * Start by adding a MmRelayNode to each object (select each item, then Add Component, then type MmRelayNode).
-* Select the InputHandler.
-* Press the "+" button in the InputHandler's routing table, and then drag-and-drop the Sphere GameObject onto the empty behavior field for the newly created row.
+* Select the Sphere.
+* Press the "+" button in the Sphere's routing table, and then drag-and-drop the cylinder GameObject onto the empty behavior field for the newly created row.
+* Next, select the cylinder.
+* Press the "+" button in the Cylinder's routing table, and then drag-and-drop the UIPanel GameObject onto the empty behavior field for the newly created row.
 
-We'll need a few new scripts. Create the following InputHandler.cs, SphereResponder.cs. Open all of the scripts.
-* Drag, or Add-Component InputHandler.cs onto InputHandler.
-* Drag, or Add-Component SphereResponder.cs onto Sphere.
+We'll need a few new scripts. Create the following T4_InputHandler.cs, T4_CylinderResponder.cs, and T4_UIResponder.cs. Open all of the scripts. We'll also need two scripts for our new messages: T4_ColorMessage.cs and T4_DataObject.cs.
+* Drag, or Add-Component T4_InputHandler.cs onto Sphere.
+* Drag, or Add-Component T4_CylinderResponder.cs onto Cylinder.
+* Drag, or Add-Component T4_UIResponder.cs onto UIPanel.
+
+# Set up our input handler
+In the Sphere input handler, we'll want to detect various key presses and change the color of the cylinder accordingly.
+
+Add the following code to the Update method in T4_InputHandler.cs:
+
+```
+            if (Input.GetKeyDown(KeyCode.Alpha1))
+            {
+                TutorialRelaySwitch.MmInvoke(MmMethod.Switch, "Item1", 
+                    new MmMetadataBlock(MmLevelFilter.Self, MmActiveFilter.All));
+            }
+            if (Input.GetKeyDown(KeyCode.Alpha2))
+            {
+                TutorialRelaySwitch.MmInvoke(MmMethod.Switch, "Item2",
+                    new MmMetadataBlock(MmLevelFilter.Self, MmActiveFilter.All));
+            }
+            if (Input.GetKeyDown(KeyCode.Alpha3))
+            {
+                TutorialRelaySwitch.MmInvoke(MmMethod.Switch, "Item3",
+                    new MmMetadataBlock(MmLevelFilter.Self, MmActiveFilter.All));
+            }
+```

@@ -38,13 +38,16 @@ MmMessageString ms = new MmMessageString(
    "hello_world", //string payload
    MmMethod.MessageString, //MmMethod method type
    new MmMetadataBlock( //Metadata block
-      MmLevelFilter.Child, //Send to children
+      MmLevelFilter.Child, //Send to children relay nodes
       MmActiveFilter.All, //Send to all relay nodes, regardless of GameObject active status
       MmSelectedFilter.All, //Send to all relay nodes, including "unselected" objects
       MmNetworkFilter.All //Send to all local and networked nodes
    )
 );
 ```
+
+## Default, Framework-provided message types
+Mercury
 
 # [MmMessageSerializable](https://columbiacgui.github.io/MercuryMessaging/html/class_mercury_messaging_1_1_mm_message_serializable.html)
 We provide a special derivation of MmMessage that includes as payload a handle to an implementation of the [IMmSerializable](https://columbiacgui.github.io/MercuryMessaging/html/interface_mercury_messaging_1_1_task_1_1_i_mm_serializable.html) interface. 
@@ -54,3 +57,6 @@ As with derivations of MmMessage, you need to implement the following:
 * Serialize
 
 Using MmSerializable allows you to turn your own classes into MmMessages!
+
+# Scene set up
+In this scene, we are going to 

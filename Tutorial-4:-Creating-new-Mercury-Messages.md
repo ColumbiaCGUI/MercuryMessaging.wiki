@@ -94,12 +94,20 @@ We'll need a few new scripts. Create the following T4_InputHandler.cs, T4_Cylind
 In the Sphere input handler, we'll want to detect various key presses and change the color of the cylinder accordingly.
 Start by opening the T4_InputHandler.cs file.
 
-First, add the following enum above the class:
+First, add the following method enum above the class:
 ```
 public enum T4_myMethods
 {
    UpdateColor = 100,
    UpdateUI
+}
+```
+
+And in anticipation of our new message type, also add the following message type enum above the class:
+```
+public enum T4_myMsgTypes
+{
+   Color = 1100
 }
 ```
 
@@ -141,8 +149,39 @@ Let's add our new color payload as a member variable (this is what we'll be pass
 public Color value;
 ```
 
-It will be beneficial 
+We'll want a constructor that takes in color:
+```
+public T4_ColorMessage(Color iVal, 
+	MmMethod mmMethod = default(MmMethod), 
+            MmMetadataBlock metadataBlock = null)
+		: base (mmMethod, metadataBlock)
+{
+	value = iVal;
+}
+```
 
-Now, you'll also want to override the Copy, Serialize
+
+Now, you can also override the Copy, Serialize, and Deserialize message. Please note, this is not necessary for this tutorial, but this is useful in more advanced systems:
+```
+        public override MmMessage Copy()
+        {
+	    T4_ColorMessage newMessage = new T4_ColorMessage(this);
+            newMessage.value = value;
+
+            return newMessage;
+        }
+
+        public override void Deserialize(NetworkReader reader)
+	{
+		base.Deserialize (reader);
+		value = reader.ReadColor ();
+	}
+	public override void Serialize(NetworkWriter writer)
+	{
+		base.Serialize (writer);
+		writer.Write (value);
+	}
+```
 
 # CylinderResponder - Reacting to color message
+We need to be able to react to our new message type.

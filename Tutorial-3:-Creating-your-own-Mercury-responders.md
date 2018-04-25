@@ -1,5 +1,7 @@
 [Return to Tutorials](https://github.com/ColumbiaCGUI/MercuryMessaging/wiki/Tutorials)
 
+![Physically powered sphere floating above ground plane.](https://github.com/ColumbiaCGUI/MercuryMessaging/wiki/Images/Tutorial3/Tutorial3.png)
+
 In this tutorial, you'll create your own Mercury Responders.
 Additionally, you'll explore creating your own Mercury methods.
 

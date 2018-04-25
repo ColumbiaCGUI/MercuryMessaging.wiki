@@ -82,4 +82,34 @@ myRelayNode.MmInvoke((MmMethod)MyMethods.Method1, myMessage);
 We recommend starting your method values above 100, so that you can use derive from MmBaseResponders without clashing with the handling of the base message types.
 
 # Scene set up
-Open 
+In our sample scene, we'll want to use an override of a MmBaseMethod, in our own derivation, to enable gravity on a sphere so that it drops on the ground.
+
+To get started, open up the Tutorial 3 base scene.
+The scene contains 3 objects: a sphere, a ground plane, and an InputHandler GameObject. The sphere has a rigid body component and a collider. The ground plane also has a collider.
+
+Start by adding a MmRelayNode to the sphere and the InputHandler (select each item, then Add Component, then type MmRelayNode).
+Select the InputHandler.
+Press the "+" button in the routing table, and then drag-and-drop the Sphere GameObject onto the empty behavior field for the newly created row.
+
+We'll need a couple of new scripts: InputHandler.cs and SphereResponder.cs. Open both scripts.
+
+# New Responder
+Let's first look at the SphereResponder.cs script. This is where we'll want to handle the gravity-enabling message.
+
+Looking at the collection of message types supported by MmBaseResponder, we can just reuse the Initialize method.
+
+Change the signature of the class so that it looks like this
+```
+public class SphereController : MmBaseResponder {
+```
+Now it derives from MmBaseResponder. As shown in the MmBaseResponder section above, that class' MmInvoke takes a message with MmMethod type: Initialize, and calls its own Initialize method. It's virtualized, so let's overload it:
+```
+        public override void Initialize()
+        {
+           GetComponent<Rigidbody>().useGravity = true;
+        }
+```
+Now, when this responder receives an Initialize message, gravity will be enabled on that object.
+
+# Input Handler 
+We will now add some logic to the input handler script

@@ -76,14 +76,14 @@ Now we'll want to set up a basic Mercury hierarchy. The SceneController will be 
  * Great! You've set up the relationships in the Mercury hierarchy.
 
 Now let's create a script that can send a message through the relay node to it's children.
-* In your project folder, create a new C# script. Let's name this "SceneController.cs." 
+* In your project folder, create a new C# script. Let's name this "T1_SceneController.cs." 
 * Add this script to the SceneController GameObject.
    * Select **Add Component**
-   * Type in "SceneController" - Select that component
+   * Type in "T1_SceneController" - Select that component
 
 # Message invocation
 We'll now prepare to handle this 
-* Open the SceneController.cs file to edit.
+* Open the T1_SceneController.cs file to edit.
 * Since this script isn't an MmResponder, let's get a handle to the MmRelayNode on the same object.
 * Create a member variable in the script to store the relay node. 
 * Also, create a member variable to store our current state.

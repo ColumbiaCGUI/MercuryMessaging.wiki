@@ -48,7 +48,16 @@ MmMessageString ms = new MmMessageString(
 
 ## Default, Framework-provided message types
 Mercury provides the following messages types:
-
+   * [bool](https://columbiacgui.github.io/MercuryMessaging/html/class_mercury_messaging_1_1_mm_message_bool.html)
+   * [int](https://columbiacgui.github.io/MercuryMessaging/html/class_mercury_messaging_1_1_mm_message_int.html)
+   * [float](https://columbiacgui.github.io/MercuryMessaging/html/class_mercury_messaging_1_1_mm_message_float.html)
+   * [string](https://columbiacgui.github.io/MercuryMessaging/html/class_mercury_messaging_1_1_mm_message_string.html)
+   * [Vector3](https://columbiacgui.github.io/MercuryMessaging/html/class_mercury_messaging_1_1_mm_message_vector3.html) 
+   * [Vector4](https://columbiacgui.github.io/MercuryMessaging/html/class_mercury_messaging_1_1_mm_message_vector4.html)
+   * [Transform (Mercury defines its own Transform structure, but we support conversions)](https://columbiacgui.github.io/MercuryMessaging/html/class_mercury_messaging_1_1_mm_message_transform.html)
+   * [TransformList (A list of the structure above)](https://columbiacgui.github.io/MercuryMessaging/html/class_mercury_messaging_1_1_mm_message_transform_list.html)
+   * [ByteArray](https://columbiacgui.github.io/MercuryMessaging/html/class_mercury_messaging_1_1_mm_message_byte_array.html)
+   * [Serializable (Pass your own classes as payload with little effort)](https://columbiacgui.github.io/MercuryMessaging/html/class_mercury_messaging_1_1_mm_message_serializable.html)
 
 # [MmMessageSerializable](https://columbiacgui.github.io/MercuryMessaging/html/class_mercury_messaging_1_1_mm_message_serializable.html)
 We provide a special derivation of MmMessage that includes as payload a handle to an implementation of the [IMmSerializable](https://columbiacgui.github.io/MercuryMessaging/html/interface_mercury_messaging_1_1_task_1_1_i_mm_serializable.html) interface. 

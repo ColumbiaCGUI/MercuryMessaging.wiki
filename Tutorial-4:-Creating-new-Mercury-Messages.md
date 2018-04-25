@@ -71,7 +71,7 @@ Using MmSerializable allows you to turn your own classes into MmMessages!
 # Scene set up
 In this scene, we will synchronize the color of two objects by transmitting a new color message. Additionally, we'll wrap a data object in a serializable message and send that to a data UI panel to be displayed.
 
-To get started, open up the Tutorial 3 base scene.
+To get started, open up the Tutorial 4 base scene.
 The scene contains 3 objects: a sphere, a cylinder, and a UI panel. 
 
 * Start by adding a MmRelayNode to each object (select each item, then Add Component, then type MmRelayNode).

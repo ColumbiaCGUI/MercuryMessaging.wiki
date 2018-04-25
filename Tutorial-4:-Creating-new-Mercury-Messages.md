@@ -69,4 +69,17 @@ As with derivations of MmMessage, you need to implement the following:
 Using MmSerializable allows you to turn your own classes into MmMessages!
 
 # Scene set up
-In this scene, we are going to 
+In this scene, we'll want to use an override of a MmBaseMethod, in our own derivation, to enable gravity on a sphere so that it drops on the ground. When the sphere collides with the ground, it will send a new message to the InputHandler, which will change its color.
+
+we'll want to use an override of a MmBaseMethod, in our own derivation, to enable gravity on a sphere so that it drops on the ground.
+
+To get started, open up the Tutorial 3 base scene.
+The scene contains 3 objects: a sphere, a ground plane, and an InputHandler GameObject. The sphere has a rigid body component and a collider. The Ground object also has a collider. 
+
+* Start by adding a MmRelayNode to each object (select each item, then Add Component, then type MmRelayNode).
+* Select the InputHandler.
+* Press the "+" button in the InputHandler's routing table, and then drag-and-drop the Sphere GameObject onto the empty behavior field for the newly created row.
+
+We'll need a few new scripts. Create the following InputHandler.cs, SphereResponder.cs. Open all of the scripts.
+* Drag, or Add-Component InputHandler.cs onto InputHandler.
+* Drag, or Add-Component SphereResponder.cs onto Sphere.

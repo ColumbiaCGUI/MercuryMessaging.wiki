@@ -82,16 +82,18 @@ myRelayNode.MmInvoke((MmMethod)MyMethods.Method1, myMessage);
 We recommend starting your method values above 100, so that you can use derive from MmBaseResponders without clashing with the handling of the base message types.
 
 # Scene set up
-In our sample scene, we'll want to use an override of a MmBaseMethod, in our own derivation, to enable gravity on a sphere so that it drops on the ground.
+In our sample scene, we'll want to use an override of a MmBaseMethod, in our own derivation, to enable gravity on a sphere so that it drops on the ground. When the sphere collides with the ground, it will send a new message to the InputHandler, which will change its color.
 
 To get started, open up the Tutorial 3 base scene.
-The scene contains 3 objects: a sphere, a ground plane, and an InputHandler GameObject. The sphere has a rigid body component and a collider. The ground plane also has a collider.
+The scene contains 3 objects: a sphere, a ground plane, and an InputHandler GameObject. The sphere has a rigid body component and a collider. The Ground object also has a collider. 
 
-Start by adding a MmRelayNode to the sphere and the InputHandler (select each item, then Add Component, then type MmRelayNode).
-Select the InputHandler.
-Press the "+" button in the routing table, and then drag-and-drop the Sphere GameObject onto the empty behavior field for the newly created row.
+* Start by adding a MmRelayNode to each object (select each item, then Add Component, then type MmRelayNode).
+* Select the InputHandler.
+* Press the "+" button in the InputHandler's routing table, and then drag-and-drop the Sphere GameObject onto the empty behavior field for the newly created row.
 
-We'll need a couple of new scripts: InputHandler.cs and SphereResponder.cs. Open both scripts.
+We'll need a few new scripts. Create the following InputHandler.cs, SphereResponder.cs. Open all of the scripts.
+* Drag, or Add-Component InputHandler.cs onto InputHandler.
+* Drag, or Add-Component SphereResponder.cs onto Sphere.
 
 # New Responder
 Let's first look at the SphereResponder.cs script. This is where we'll want to handle the gravity-enabling message.
@@ -112,4 +114,34 @@ Now it derives from MmBaseResponder. As shown in the MmBaseResponder section abo
 Now, when this responder receives an Initialize message, gravity will be enabled on that object.
 
 # Input Handler 
-We will now add some logic to the input handler script
+We will now add some logic to the input handler script. 
+Add the following to the Update Method:
+```
+            if(Input.GetKeyDown(KeyCode.Space))
+            {
+                _myRelayNode.MmInvoke(MmMethod.Initialize);
+            }
+```
+That's it!
+
+# Test Scene
+Go back to Unity and hit play.
+Press the space bar and the sphere will drop onto the ground plane.
+Great job! 
+
+We also want to change the color of the InputHandler's cube to help indicate that a collision has occurred.
+
+# Collision and new message
+Go back to the SphereResponder script. We're going to send a message using a new MmMethod value, which MmBaseResponder doesn't handle by default.
+
+Above the class definition, add the following.
+
+Add the following method:
+```
+public void OnCollision(Collision col)
+{
+	col.gameObject.GetComponent<MmRelayNode>().MmInvoke ((MmMethod)myMethods.Collision, 
+		new MmMetadataBlock (MmLevelFilter.Parent));
+}
+```
+This will trigger

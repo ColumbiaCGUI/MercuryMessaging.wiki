@@ -59,6 +59,11 @@ Mercury provides the following messages types:
    * [ByteArray](https://columbiacgui.github.io/MercuryMessaging/html/class_mercury_messaging_1_1_mm_message_byte_array.html)
    * [Serializable (Pass your own classes as payload with little effort)](https://columbiacgui.github.io/MercuryMessaging/html/class_mercury_messaging_1_1_mm_message_serializable.html)
 
+## [MmMessageTypes](https://columbiacgui.github.io/MercuryMessaging/html/namespace_mercury_messaging.html#a4faf97c39748c9c8932576a87512fc0e)
+One additional note, when creating your own messages types, and if using networking, you will need to provide a message type numerical identifier.
+Mercury defines an enum with a full list of all of the default provided message types (numerical values 1001-1011).
+You can safely define any message type values beginning from 1100.
+
 # [MmMessageSerializable](https://columbiacgui.github.io/MercuryMessaging/html/class_mercury_messaging_1_1_mm_message_serializable.html)
 We provide a special derivation of MmMessage that includes as payload a handle to an implementation of the [IMmSerializable](https://columbiacgui.github.io/MercuryMessaging/html/interface_mercury_messaging_1_1_task_1_1_i_mm_serializable.html) interface. 
 As with derivations of MmMessage, you need to implement the following:
@@ -87,28 +92,57 @@ We'll need a few new scripts. Create the following T4_InputHandler.cs, T4_Cylind
 
 # Set up our input handler
 In the Sphere input handler, we'll want to detect various key presses and change the color of the cylinder accordingly.
+Start by opening the T4_InputHandler.cs file.
 
-First, make this class a derivation of MmBaseResponder:
+First, add the following enum above the class:
+```
+public enum T4_myMethods
+{
+   UpdateColor = 100,
+   UpdateUI
+}
 ```
 
+Now, make this class a derivation of MmBaseResponder:
+```
+public class T4_InputHandler : MmBaseResponder {
 ```
 
-Add the following code to the Update method in T4_InputHandler.cs:
+Next, add the following code to the Update method in T4_InputHandler.cs:
 
 ```
             if (Input.GetKeyDown(KeyCode.Alpha1))
             {
-                TutorialRelaySwitch.MmInvoke(MmMethod.Switch, "Item1", 
-                    new MmMetadataBlock(MmLevelFilter.Self, MmActiveFilter.All));
+                GetRelayNode().MmInvoke(MmMethod.UpdateColor, new Color(1,0,0,1),
+                    new MmMetadataBlock(MmLevelFilter.Child));
             }
             if (Input.GetKeyDown(KeyCode.Alpha2))
             {
-                TutorialRelaySwitch.MmInvoke(MmMethod.Switch, "Item2",
-                    new MmMetadataBlock(MmLevelFilter.Self, MmActiveFilter.All));
+                GetRelayNode().MmInvoke(MmMethod.UpdateObject, new Color(0,1,0,1),
+                    new MmMetadataBlock(MmLevelFilter.Child));
             }
             if (Input.GetKeyDown(KeyCode.Alpha3))
             {
-                TutorialRelaySwitch.MmInvoke(MmMethod.Switch, "Item3",
-                    new MmMetadataBlock(MmLevelFilter.Self, MmActiveFilter.All));
+                GetRelayNode().MmInvoke(MmMethod.UpdateObject, new Color(0,0,1,1),
+                    new MmMetadataBlock(MmLevelFilter.Child));
             }
 ```
+
+# New Color Message
+Open the T4_ColorMessage.cs script.
+
+Now, make the class derive from MmMessage:
+```
+public class T4_ColorMessage : MmMessage {
+```
+
+Let's add our new color payload as a member variable (this is what we'll be passing).
+```
+public Color value;
+```
+
+It will be beneficial 
+
+Now, you'll also want to override the Copy, Serialize
+
+# CylinderResponder - Reacting to color message

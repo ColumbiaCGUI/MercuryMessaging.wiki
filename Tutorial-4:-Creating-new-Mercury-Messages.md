@@ -15,4 +15,12 @@ It also includes Serialization and Deserialization methods. These are used when 
 
 Note: The [MmInvoke](https://columbiacgui.github.io/MercuryMessaging/html/interface_mercury_messaging_1_1_i_mm_responder.html#a28c17df0f0de94f789f83d472618110d) method takes a MmMessage as a parameter. MmRelayNodes include a number of utility overrides of MmInvoke that take supported payload (such as string, int, float, etc.) and automatically generate new messages, to simplify development.
 
+Derivations of MmMessage will include additional member variables to handle the particular payload of the message.
 
+When you create your own message types, you'll need to override 3 methods to ensure proper functionality:
+* Copy
+   * Relay Nodes will sometimes need to create copies of messages, to ensure that this works properly, you'll need to specify how your payload is to be copied.
+* Deserialize
+   * For networking: Used by the lower-level networking infrastructure to deserialize a message (byte array to object).
+* Serialize
+   * For networking: Used by the lower-level networking infrastructure to serialize a message (object to byte array).

@@ -100,7 +100,7 @@ Let's first look at the SphereResponder.cs script. This is where we'll want to h
 
 Looking at the collection of message types supported by MmBaseResponder, we can just reuse the Initialize method.
 
-Change the signature of the class so that it looks like this
+Change the signature of the class so that it derives from MmBaseResponder:
 ```
 public class SphereController : MmBaseResponder {
 ```
@@ -115,6 +115,12 @@ Now, when this responder receives an Initialize message, gravity will be enabled
 
 # Input Handler 
 We will now add some logic to the input handler script. 
+
+First, change the signature of the class so that it derives from MmBaseResponder (you'll need this below):
+```
+public class SphereController : MmBaseResponder {
+```
+
 Add the following to the Update Method:
 ```
             if(Input.GetKeyDown(KeyCode.Space))
@@ -132,16 +138,63 @@ Great job!
 We also want to change the color of the InputHandler's cube to help indicate that a collision has occurred.
 
 # Collision and new message
-Go back to the SphereResponder script. We're going to send a message using a new MmMethod value, which MmBaseResponder doesn't handle by default.
+Go back to the SphereResponder script. 
+We're going to send a message using a new MmMethod value, which MmBaseResponder doesn't handle by default. This message will indicate that a collision has occurred between a pair objects (to which it has no direct connection).
 
-Above the class definition, add the following.
+Above the class definition, add the following:
+```
+public enum myMethods
+{
+	Collision
+}
+```
 
-Add the following method:
+Then, add the following method:
 ```
 public void OnCollision(Collision col)
 {
-	col.gameObject.GetComponent<MmRelayNode>().MmInvoke ((MmMethod)myMethods.Collision, 
+	GetRelayNode().MmInvoke ((MmMethod)myMethods.Collision, 
 		new MmMetadataBlock (MmLevelFilter.Parent));
 }
 ```
-This will trigger
+This will trigger a upward-directional message (which will reach the InputHandler), using the MmMethod type: Collision.
+
+# Overriding MmInvoke
+Go back to the InputHandler.cs script.
+
+We need to be able to handle the new message type, Collision.
+
+First, let's create a method that can change the color of the object:
+public void ChangeColor()
+{
+    GetComponent<MeshRenderer>().material.color = new Color(0.5f, 0.3f, 0.1f);
+}
+
+Next, let's override the MmBaseResponder's MmInvoke:
+
+```
+public override void MmInvoke(MmMessageType msgType, MmMessage message)
+{
+     var type = message.MmMethod;
+
+     switch (type)
+     {
+         case MmMethod.MessageSerializable:
+            ChangeColor();
+            break;
+         default:
+            base.MmInvoke ();
+            break;
+     }
+}
+```
+
+That's it, let's test again.
+
+# Complete Test
+Go back to Unity and press play.
+Press spacebar - the sphere will fall, and when it collides with the ground, the color of the InputHandler cube will change.
+
+Congratulations, you've created your own Responder!
+
+In the next tutorial, we're going to create our own Messages.

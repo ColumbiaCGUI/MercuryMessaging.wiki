@@ -92,17 +92,17 @@ The scene contains 3 objects: a sphere, a ground plane, and an InputHandler Game
 * Press the "+" button in the InputHandler's routing table, and then drag-and-drop the Sphere GameObject onto the empty behavior field for the newly created row.
 
 We'll need a few new scripts. Create the following InputHandler.cs, SphereResponder.cs. Open all of the scripts.
-* Drag, or Add-Component InputHandler.cs onto InputHandler.
-* Drag, or Add-Component SphereResponder.cs onto Sphere.
+* Drag, or Add-Component T3_InputHandler.cs onto InputHandler.
+* Drag, or Add-Component T3_SphereResponder.cs onto Sphere.
 
 # New Responder
-Let's first look at the SphereResponder.cs script. This is where we'll want to handle the gravity-enabling message.
+Let's first look at the T3_SphereResponder.cs script. This is where we'll want to handle the gravity-enabling message.
 
 Looking at the collection of message types supported by MmBaseResponder, we can just reuse the Initialize method.
 
 Change the signature of the class so that it derives from MmBaseResponder:
 ```
-public class SphereController : MmBaseResponder {
+public class T3_SphereController : MmBaseResponder {
 ```
 Now it derives from MmBaseResponder. As shown in the MmBaseResponder section above, that class' MmInvoke takes a message with MmMethod type: Initialize, and calls its own Initialize method. It's virtualized, so let's overload it:
 ```
@@ -114,11 +114,11 @@ Now it derives from MmBaseResponder. As shown in the MmBaseResponder section abo
 Now, when this responder receives an Initialize message, gravity will be enabled on that object.
 
 # Input Handler 
-We will now add some logic to the input handler script. 
+We will now add some logic to the T3_InputHandler.cs script. 
 
 First, change the signature of the class so that it derives from MmBaseResponder (you'll need this below):
 ```
-public class SphereController : MmBaseResponder {
+public class T3_InputHandler : MmBaseResponder {
 ```
 
 Add the following to the Update Method:
@@ -138,12 +138,12 @@ Great job!
 We also want to change the color of the InputHandler's cube to help indicate that a collision has occurred.
 
 # Collision and new message
-Go back to the SphereResponder script. 
+Go back to the T3_SphereController.cs script. 
 We're going to send a message using a new MmMethod value, which MmBaseResponder doesn't handle by default. This message will indicate that a collision has occurred between a pair objects (to which it has no direct connection).
 
 Above the class definition, add the following:
 ```
-public enum myMethods
+public enum T3_myMethods
 {
 	Collision = 100
 }
@@ -160,7 +160,7 @@ public void OnCollision(Collision col)
 This will trigger a upward-directional message (which will reach the InputHandler), using the MmMethod type: Collision.
 
 # Overriding MmInvoke
-Go back to the InputHandler.cs script.
+Go back to the T3_InputHandler.cs script.
 
 We need to be able to handle the new message type, Collision.
 

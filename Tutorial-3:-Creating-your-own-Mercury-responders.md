@@ -84,7 +84,7 @@ We recommend starting your method values above 100, so that you can use derive f
 # Scene set up
 In our new scene, we'll want to use an override of a MmBaseMethod, in our own derivation, to enable gravity on a sphere so that it drops on the ground. When the sphere collides with the ground, it will send a new message to the InputHandler, which will change its color.
 
-To get started, open up the Tutorial 3 base scene.
+To get started, open up the Tutorial3_Base scene.
 The scene contains 3 objects: a sphere, a ground plane, and an InputHandler GameObject. The sphere has a rigid body component and a collider. The Ground object also has a collider. 
 
 * Start by adding a MmRelayNode to each object (select each item, then Add Component, then type MmRelayNode).

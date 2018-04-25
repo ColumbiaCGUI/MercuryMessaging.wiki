@@ -55,7 +55,7 @@ You can then open the project folder directly in Unity or import the provided Me
 # Scene set-up
 We want the scene controller to listen to input from the keyboard, and then hide or show a pair or spheres in the scene.
 
-* Open up the Tutorial 1 Base scene.
+* Open up the Tutorial1_Base scene.
    * The scene comes with a number of items.
 * Let's add a Mercury Relay Node to the scene controller. First select the scene controller.
    * Select **Add Component**

@@ -25,7 +25,7 @@ to those components. Basic MmRelayNodes don't use this for routing. The [MmRelay
    * Both
 
 # Scene set-up
-* To get started, open up the Tutorial 2 base scene.
+* To get started, open up the Tutorial2_Base scene.
 * The scene contains 3 objects: a Cube, Cylinder, and Sphere.
    * Start by adding a MmRelayNode to each item (select each item, then **Add Component**, then type MmRelayNode).
 * Now we'll want to set up the Mercury hierarchy. The cube will be the parent of the Cylinder, which in turn is a parent of the Sphere.
@@ -41,7 +41,7 @@ to those components. Basic MmRelayNodes don't use this for routing. The [MmRelay
 # Message invocation
 Now let's create a script that can send a message through the relay node to it's children.
 
-* In your project folder, create a new C# script. Let's name this "SceneController.cs." Open the file to edit.
+* In your project folder, create a new C# script. Let's name this "T2_SceneController.cs." Open the file to edit.
 * Since this script isn't an MmResponder, let's get a handle to the MmRelayNode on the same object.
 * Create a member variable in the script to store the relay node. 
 * Also, create two member variables to store our current state, per direction.

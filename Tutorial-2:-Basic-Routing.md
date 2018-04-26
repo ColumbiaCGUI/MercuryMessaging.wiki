@@ -37,7 +37,7 @@ to those components. Basic MmRelayNodes don't use this for routing. The [MmRelay
        * You can change the name if you want.
    * Now select the Cylinder, create a new entry in the routing table, and drag-and-drop the sphere GameObject into the behavior field.
    * Great! You've set up the relationships in the Mercury hierarchy.
-* Next, we'll need to add some MmBaseResponders to the Cylinder and Sphere.
+* Next, we'll need to add some MmBaseResponders to the Cube and Sphere.
     * Select each GameObject, then **Add Component**, then type MmBaseResponder.
 
 # Message invocation
@@ -72,12 +72,12 @@ Your update method should look like this:
             if(Input.GetKeyDown(KeyCode.Space))
             {
                 activeUp = !activeUp;
-                _myRelayNode.MmInvoke(MmMethod.SetActive, activeUp));
+                _myRelayNode.MmInvoke(MmMethod.SetActive, activeUp);
             }
-            else if(Input.GetKeyDown(KeyCode.Enter))
+            else if(Input.GetKeyDown(KeyCode.Return))
             {
                 activeDown = !activeDown;
-                _myRelayNode.MmInvoke(MmMethod.SetActive, activeDown));
+                _myRelayNode.MmInvoke(MmMethod.SetActive, activeDown);
             }
          }
 ```
@@ -112,7 +112,7 @@ In both calls, we'll want to make sure we set the ActiveFilter parameter to true
                 _myRelayNode.MmInvoke(MmMethod.SetActive, activeUp,
                    new MmMetadataBlock(MmLevelFilter.Child, MmActiveFilter.All));
             }
-            else if(Input.GetKeyDown(KeyCode.Enter))
+            else if(Input.GetKeyDown(KeyCode.Return))
             {
                 activeDown = !activeDown;
                 _myRelayNode.MmInvoke(MmMethod.SetActive, activeDown,

@@ -2,23 +2,7 @@
 
 ## Downloading MercuryMessaging
 
-To get the MercuryMessaging Toolkit, please visit any of the following sources:
-
-[NOT YET AVAILABLE: MercuryMessaging Official Website](https://columbiacgui.github.io/MercuryMessaging/)
-
-Download the *MercuryMessaging.unitypackage* file from the website.
-In Unity, in the menu bar, select **Assets->Import Package->Custom package**.
-Then navigate to where you stored the package file: *MercuryMessaging.unitypackage*.
-Alternatively, simply drag and drop the *MercuryMessaging.unitypackage*
-  file into the Assets folder in Unity's project view.
-Double click the file and select import when the **Import**
-  dialogue window appears.
-
-[NOT YET AVAILABLE: Unity Asset Store](https://www.assetstore.unity3d.com/en/#!/)
-
-You'll be able to import the package immediately after downloading.
-Once it is finished downloading, double click the file and select import when
-the **Import** dialogue window appears.
+To get the MercuryMessaging Toolkit, please visit check-out the code from GitHub.
 
 [GitHub](https://github.com/ColumbiaCGUI/MercuryMessaging)
 

@@ -93,7 +93,7 @@ The scene contains 3 objects: a sphere, a ground plane, and an InputHandler Game
 * Select the InputHandler.
 * Press the "+" button in the InputHandler's routing table, and then drag-and-drop the Sphere GameObject onto the empty behavior field for the newly created row.
 
-We'll need a few new scripts. Create the following InputHandler.cs, SphereResponder.cs. Open all of the scripts.
+We'll need a few new scripts. Create the following T3_InputHandler.cs, T3_SphereResponder.cs. Open all of the scripts.
 * Drag, or Add-Component T3_InputHandler.cs onto InputHandler.
 * Drag, or Add-Component T3_SphereResponder.cs onto Sphere.
 
@@ -153,11 +153,11 @@ public enum T3_myMethods
 
 Then, add the following method:
 ```
-public void OnCollision(Collision col)
-{
-	GetRelayNode().MmInvoke ((MmMethod)myMethods.Collision, 
-		new MmMetadataBlock (MmLevelFilter.Parent));
-}
+public void OnCollisionEnter()
+    {
+        GetRelayNode().MmInvoke((MmMethod)T3_myMethods.Collision,
+            new MmMetadataBlock(MmLevelFilter.Parent));
+    }
 ```
 This will trigger a upward-directional message (which will reach the InputHandler), using the MmMethod type: Collision.
 
@@ -167,28 +167,30 @@ Go back to the T3_InputHandler.cs script.
 We need to be able to handle the new message type, Collision.
 
 First, let's create a method that can change the color of the object:
+```
 public void ChangeColor()
-{
-    GetComponent<MeshRenderer>().material.color = new Color(0.5f, 0.3f, 0.1f);
-}
+    {
+        GetComponent<MeshRenderer>().material.color = new Color(0.5f, 0.3f, 0.1f);
+    }
+```
 
 Next, let's override the MmBaseResponder's MmInvoke:
 
 ```
 public override void MmInvoke(MmMessageType msgType, MmMessage message)
-{
-     var type = message.MmMethod;
+    {
+        var type = message.MmMethod;
 
-     switch (type)
-     {
-         case MmMethod.MessageSerializable:
-            ChangeColor();
-            break;
-         default:
-            base.MmInvoke ();
-            break;
-     }
-}
+        switch (type)
+        {
+            case (MmMethod)T3_myMethods.Collision:
+                ChangeColor();
+                break;
+            default:
+                base.MmInvoke(msgType, message);
+                break;
+        }
+    }
 ```
 
 That's it, let's test again.

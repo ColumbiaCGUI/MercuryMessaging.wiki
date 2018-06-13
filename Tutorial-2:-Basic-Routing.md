@@ -45,6 +45,8 @@ Now let's create a script that can send a message through the relay node to it's
 
 * In your project folder, create a new C# script. Let's name this "T2_SceneController.cs." Open the file to edit.
 * Add this component to the cylinder object.
+* Open the script in an editor.
+* Add the "using MercuryMessaging;" directive to the top of the file, under the current list of directives.
 * Since this script isn't an MmResponder, let's get a handle to the MmRelayNode on the same object.
 * Create a member variable in the script to store the relay node. 
 * Also, create two member variables to store our current state, per direction.

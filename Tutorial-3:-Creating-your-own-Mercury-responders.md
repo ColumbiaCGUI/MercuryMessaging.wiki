@@ -131,7 +131,7 @@ Add the following to the Update Method:
 ```
             if(Input.GetKeyDown(KeyCode.Space))
             {
-                _myRelayNode.MmInvoke(MmMethod.Initialize);
+                GetRelayNode().MmInvoke(MmMethod.Initialize);
             }
 ```
 That's it!

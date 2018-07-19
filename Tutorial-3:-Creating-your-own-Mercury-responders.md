@@ -155,7 +155,7 @@ public enum T3_myMethods
 }
 ```
 
-Then, add the following method:
+Then, in the class, add the following method:
 ```
 public void OnCollisionEnter()
     {

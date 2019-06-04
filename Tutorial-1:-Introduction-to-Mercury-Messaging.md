@@ -54,6 +54,8 @@ First start by downloading a copy of Mercury (please follow the instructions [he
 
 You can then open the project folder directly in Unity or import the provided MercuryMessaging.UnityPackage file into your own project (see [here](https://docs.unity3d.com/Manual/AssetPackages.html)).
 
+Please note, MercuryMessaging uses a few components of UNET in the framework. Unity is deprecating and removing UNET from Unity post 2019.4 (LTS) and 2018.4.(LTS). We are already transitioning the code away from UNET, but while we are, if you try to use MercuryMessaging in Unity 2019.1.4 and beyond, you may encounter compilation issues. To resolve these, all you need to do is ensure that you have the Multiplayer HLAPI enabled in packages (Unity->Window->Package Manager->Multiplayer HLAPI (Install)).
+
 # Scene set-up
 We want the scene controller to listen to input from the keyboard, and then hide or show a pair or spheres in the scene.
 

@@ -18,8 +18,8 @@ Let's cover some of those base topics first!
    * Includes a number of expandable filters that will change how messages are routed
 * Can define order of message execution
    * Click and drag items in the routing table to re-order
-* **Please note: Relay Nodes should always be the first (top-down) Mercury-related component script on a GameObject. 
-    * As we want to support communication to objects that have Responders, but not necessarily RelayNodes, but cannot simply send MmMessages to all implementations of IMmResponder (which would defeat the purpose of having RelayNodes), we send MmMessages into a GameObject by grabbing the first IMmResponder implementation. **
+* **Please note: Relay Nodes should always be the first (top-down) Mercury-related component script on a GameObject.** 
+    * As we want to support communication to objects that have Responders, but not necessarily RelayNodes, but cannot simply send MmMessages to all implementations of IMmResponder (which would defeat the purpose of having RelayNodes), we send MmMessages into a GameObject by grabbing the first IMmResponder implementation.
 
 ## Mercury Responders - [MmResponder](https://columbiacgui.github.io/MercuryMessaging/html/class_mercury_messaging_1_1_mm_responder.html)
 * A responder is a component that can consume Mercury messages, typically by triggering a response function that is implemented by the application programmer, based on message type

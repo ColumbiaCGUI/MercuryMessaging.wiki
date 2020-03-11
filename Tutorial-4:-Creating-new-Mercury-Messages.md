@@ -81,9 +81,9 @@ The scene contains 3 objects: a sphere, a cylinder, and a UI panel.
 
 * Start by adding a MmRelayNode to each object (select each item, then Add Component, then type MmRelayNode).
 * Select the Sphere.
-* Press the "+" button in the Sphere's routing table, and then drag-and-drop the cylinder GameObject onto the empty behavior field for the newly created row.
+* Press the "+" button in the Sphere's routing table, and then drag-and-drop the cylinder GameObject onto the empty responder field for the newly created row.
 * Next, select the cylinder.
-* Press the "+" button in the Cylinder's routing table, and then drag-and-drop the UIPanel GameObject onto the empty behavior field for the newly created row.
+* Press the "+" button in the Cylinder's routing table, and then drag-and-drop the UIPanel GameObject onto the empty responder field for the newly created row.
 
 We'll need a few new scripts. Create the following T4_InputHandler.cs, T4_CylinderResponder.cs, and T4_UIResponder.cs. Open all of the scripts. We'll also need two scripts for our new messages: T4_ColorMessage.cs and T4_DataObject.cs.
 * Drag, or Add-Component T4_InputHandler.cs onto Sphere.

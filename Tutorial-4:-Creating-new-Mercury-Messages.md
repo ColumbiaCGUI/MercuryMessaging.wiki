@@ -208,21 +208,21 @@ public void ChangeColor(Color col)
 We also need to override the MmBaseResponder's MmInvoke. We will respond to our new color message type:
 
 ```
-    public override void MmInvoke(MmMessageType msgType, MmMessage message)
-    {
-        var type = message.MmMethod;
+public override void MmInvoke(MmMessageType msgType, MmMessage message)
+{
+    var type = message.MmMethod;
 
-        switch (type)
-        {
-            case ((MmMethod)T4_myMethods.UpdateColor):
-                Color col = ((T4_ColorMessage)message).value;
-                ChangeColor(col);
-                break;
-            default:
-                base.MmInvoke(msgType, message);
-                break;
-        }
+    switch (type)
+    {
+        case ((MmMethod)T4_myMethods.UpdateColor):
+            Color col = ((T4_ColorMessage)message).value;
+            ChangeColor(col);
+            break;
+        default:
+            base.MmInvoke(msgType, message);
+            break;
     }
+}
 ```
 
 That's it, let's test again.

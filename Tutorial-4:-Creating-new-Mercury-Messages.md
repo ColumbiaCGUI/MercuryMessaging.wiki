@@ -192,6 +192,11 @@ Next, add the following code to the Update method in T4_InputHandler.cs:
 # CylinderResponder - Reacting to color message
 We need to be able to react to our new message type.
 
+First, make the class derive from MmMessage:
+```
+public class T4_CylinderResponder : MmMessage {
+```
+
 Let's create a method that can change the color of the object:
 ```
 public void ChangeColor(Color col)

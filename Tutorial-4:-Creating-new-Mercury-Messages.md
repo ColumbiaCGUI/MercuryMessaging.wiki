@@ -119,7 +119,7 @@ Now, you can also override the Copy, Serialize, and Deserialize message. Please 
 ```
         public override MmMessage Copy()
         {
-	    T4_ColorMessage newMessage = new T4_ColorMessage(this);
+	    T4_ColorMessage newMessage = new T4_ColorMessage(this.value);
             newMessage.value = value;
 
             return newMessage;

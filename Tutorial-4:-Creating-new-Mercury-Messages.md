@@ -168,21 +168,21 @@ Next, add the following code to the Update method in T4_InputHandler.cs:
 ```
             if (Input.GetKeyDown(KeyCode.Alpha1))
             {
-                GetRelayNode().MmInvoke(MmMethod.UpdateColor, 
+                GetRelayNode().MmInvoke((MmMethod)MmMethod.UpdateColor, 
                     new T4_ColorMessage(new Color(1,0,0,1)),
                     (MmMessageType) T4_myMsgTypes.Color,
                     new MmMetadataBlock(MmLevelFilter.Child));
             }
             if (Input.GetKeyDown(KeyCode.Alpha2))
             {
-                GetRelayNode().MmInvoke(MmMethod.UpdateColor, 
+                GetRelayNode().MmInvoke((MmMethod)MmMethod.UpdateColor, 
                     new T4_ColorMessage(new Color(0,1,0,1)),
                     (MmMessageType) T4_myMsgTypes.Color,
                     new MmMetadataBlock(MmLevelFilter.Child));
             }
             if (Input.GetKeyDown(KeyCode.Alpha3))
             {
-                GetRelayNode().MmInvoke(MmMethod.UpdateColor, 
+                GetRelayNode().MmInvoke((MmMethod)MmMethod.UpdateColor, 
                     new T4_ColorMessage(new Color(0,0,1,1)),
                     (MmMessageType) T4_myMsgTypes.Color,
                     new MmMetadataBlock(MmLevelFilter.Child));

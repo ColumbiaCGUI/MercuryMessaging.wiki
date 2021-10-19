@@ -6,7 +6,7 @@ The following tutorials will take you from novice to expert in using Mercury Mes
 2. [Basic Routing](https://github.com/ColumbiaCGUI/MercuryMessaging/wiki/Tutorial-2:-Basic-Routing)
 3. [Creating your own Mercury responders](https://github.com/ColumbiaCGUI/MercuryMessaging/wiki/Tutorial-3:-Creating-your-own-Mercury-responders)
 4. [Creating new Mercury Messages](https://github.com/ColumbiaCGUI/MercuryMessaging/wiki/Tutorial-4:-Creating-new-Mercury-Messages)
-5. Basic networking with Mercury (Coming Soon)
+5. [Basic networking with Mercury](https://github.com/ColumbiaCGUI/MercuryMessaging/wiki/Tutorial-5:-Basic-networking-with-Mercury-&-Photon)
 6. Switch Nodes and Advanced Routing (Coming Soon)
 7. Task Management (Coming Soon)
 8. Application State Management (Coming Soon)

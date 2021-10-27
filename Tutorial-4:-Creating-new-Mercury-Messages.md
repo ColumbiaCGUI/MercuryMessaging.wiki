@@ -74,21 +74,18 @@ As with derivations of MmMessage, you need to implement the following:
 Using MmSerializable allows you to turn your own classes into MmMessages!
 
 # Scene set up
-In this scene, we will synchronize the color of two objects by transmitting a new color message. Additionally, we'll wrap a data object in a serializable message and send that to a data UI panel to be displayed.
+In this scene, we will synchronize the color of two objects by transmitting a new color message.
 
 To get started, open up the Tutorial 4 base scene.
-The scene contains 3 objects: a sphere, a cylinder, and a UI panel. 
+The scene contains 2 objects: a sphere and a cylinder. 
 
 * Start by adding a MmRelayNode to each object (select each item, then Add Component, then type MmRelayNode).
 * Select the Sphere.
 * Press the "+" button in the Sphere's routing table, and then drag-and-drop the cylinder GameObject onto the empty responder field for the newly created row.
-* Next, select the cylinder.
-* Press the "+" button in the Cylinder's routing table, and then drag-and-drop the UIPanel GameObject onto the empty responder field for the newly created row.
 
-We'll need a few new scripts. Create the following T4_InputHandler.cs, T4_CylinderResponder.cs, and T4_UIResponder.cs. Open all of the scripts. We'll also need two scripts for our new messages: T4_ColorMessage.cs and T4_DataObject.cs.
-* Drag, or Add-Component T4_InputHandler.cs onto Sphere.
+We'll need a few new scripts. Create the following: T4_SphereHandler.cs, T4_CylinderResponder.cs, T4_ColorMessage.cs.
+* Drag, or Add-Component T4_SphereHandler.cs onto Sphere.
 * Drag, or Add-Component T4_CylinderResponder.cs onto Cylinder.
-* Drag, or Add-Component T4_UIResponder.cs onto UIPanel.
 
 # New Color Message
 Open the T4_ColorMessage.cs script.
@@ -105,48 +102,40 @@ public Color value;
 
 We'll want a constructor that takes in color:
 ```
-public T4_ColorMessage(Color iVal, 
-	MmMethod mmMethod = default(MmMethod), 
-            MmMetadataBlock metadataBlock = null)
-		: base (mmMethod, metadataBlock)
+public T4_ColorMessage(Color iVal,
+    MmMethod mmMethod,
+    MmMessageType mmMType,
+    MmMetadataBlock metadataBlock)
+    : base(metadataBlock, mmMType)
 {
-	value = iVal;
+    value = iVal;
+    MmMethod = mmMethod;
+    MmMessageType = mmMType;
+    MetadataBlock = metadataBlock;
 }
+
 ```
 
 
-Now, you can also override the Copy, Serialize, and Deserialize message. Please note, this is not necessary for this tutorial, but this is useful in more advanced systems:
+Now, you can also override the Copy method. Overriding Serialize and De-serialize are not necessary for this tutorial:
 ```
-        public override MmMessage Copy()
-        {
-	    T4_ColorMessage newMessage = new T4_ColorMessage(this.value);
-            newMessage.value = value;
+    public override MmMessage Copy()
+    {
+        T4_ColorMessage newMessage = new T4_ColorMessage(this.value, this.MmMethod, this.MmMessageType, this.MetadataBlock);
 
-            return newMessage;
-        }
-
-        public override void Deserialize(NetworkReader reader)
-	{
-		base.Deserialize (reader);
-		value = reader.ReadColor ();
-	}
-	public override void Serialize(NetworkWriter writer)
-	{
-		base.Serialize (writer);
-		writer.Write (value);
-	}
+        return newMessage;
+    }
 ```
 
 # Set up our input handler
 In the Sphere input handler, we'll want to detect various key presses and change the color of the cylinder accordingly.
-Start by opening the T4_InputHandler.cs file.
+Start by opening the T4_SphereHandler.cs file.
 
 First, add the following method enum above the class:
 ```
 public enum T4_myMethods
 {
    UpdateColor = 100,
-   UpdateUI
 }
 ```
 
@@ -160,41 +149,44 @@ public enum T4_myMsgTypes
 
 Now, make this class a derivation of MmBaseResponder:
 ```
-public class T4_InputHandler : MmBaseResponder {
+public class T4_SphereHandler : MmBaseResponder {
 ```
 
 Next, add the following code to the Update method in T4_InputHandler.cs:
 
 ```
-            if (Input.GetKeyDown(KeyCode.Alpha1))
-            {
-                GetRelayNode().MmInvoke((MmMethod)MmMethod.UpdateColor, 
-                    new T4_ColorMessage(new Color(1,0,0,1)),
-                    (MmMessageType) T4_myMsgTypes.Color,
-                    new MmMetadataBlock(MmLevelFilter.Child));
-            }
-            if (Input.GetKeyDown(KeyCode.Alpha2))
-            {
-                GetRelayNode().MmInvoke((MmMethod)MmMethod.UpdateColor, 
-                    new T4_ColorMessage(new Color(0,1,0,1)),
-                    (MmMessageType) T4_myMsgTypes.Color,
-                    new MmMetadataBlock(MmLevelFilter.Child));
-            }
-            if (Input.GetKeyDown(KeyCode.Alpha3))
-            {
-                GetRelayNode().MmInvoke((MmMethod)MmMethod.UpdateColor, 
-                    new T4_ColorMessage(new Color(0,0,1,1)),
-                    (MmMessageType) T4_myMsgTypes.Color,
-                    new MmMetadataBlock(MmLevelFilter.Child));
-            }
+        if (Input.GetKeyDown(KeyCode.Alpha1))
+        {
+            GetRelayNode().MmInvoke(
+                new T4_ColorMessage(new Color(1, 0, 0, 1),
+                (MmMethod)T4_myMethods.UpdateColor,
+                (MmMessageType)T4_myMsgTypes.Color,
+                new MmMetadataBlock(MmLevelFilter.Child)));
+        }
+        if (Input.GetKeyDown(KeyCode.Alpha2))
+        {
+            GetRelayNode().MmInvoke(
+                new T4_ColorMessage(new Color(0, 1, 0, 1),
+                (MmMethod)T4_myMethods.UpdateColor,
+                (MmMessageType)T4_myMsgTypes.Color,
+                new MmMetadataBlock(MmLevelFilter.Child)));
+        }
+        if (Input.GetKeyDown(KeyCode.Alpha3))
+        {
+            GetRelayNode().MmInvoke(
+                new T4_ColorMessage(new Color(0, 0, 1, 1),
+                (MmMethod)T4_myMethods.UpdateColor,
+                (MmMessageType)T4_myMsgTypes.Color,
+                new MmMetadataBlock(MmLevelFilter.Child)));
+        }
  ```
 
 # CylinderResponder - Reacting to color message
 We need to be able to react to our new message type.
 
-First, make the class derive from MmMessage:
+First, make the class derive from MmBaseResponder:
 ```
-public class T4_CylinderResponder : MmMessage {
+public class T4_CylinderResponder : MmBaseResponder {
 ```
 
 Let's create a method that can change the color of the object:
@@ -208,21 +200,22 @@ public void ChangeColor(Color col)
 We also need to override the MmBaseResponder's MmInvoke. We will respond to our new color message type:
 
 ```
-public override void MmInvoke(MmMessageType msgType, MmMessage message)
-{
-    var type = message.MmMethod;
-
-    switch (type)
+    public override void MmInvoke(MmMessage message)
     {
-        case ((MmMethod)T4_myMethods.UpdateColor):
-            Color col = ((T4_ColorMessage)message).value;
-            ChangeColor(col);
-            break;
-        default:
-            base.MmInvoke(msgType, message);
-            break;
+
+        var type = message.MmMethod;
+
+        switch (type)
+        {
+            case ((MmMethod)T4_myMethods.UpdateColor):
+                Color col = ((T4_ColorMessage) message).value;
+                ChangeColor(col);
+                break;
+            default:
+                base.MmInvoke(message);
+                break;
+        }
     }
-}
 ```
 
 That's it, let's test again.

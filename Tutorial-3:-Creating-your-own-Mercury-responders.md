@@ -181,7 +181,7 @@ public void ChangeColor()
 Next, let's override the MmBaseResponder's MmInvoke:
 
 ```
-public override void MmInvoke(MmMessageType msgType, MmMessage message)
+public override void MmInvoke(MmMessage message)
     {
         var type = message.MmMethod;
 
@@ -191,7 +191,7 @@ public override void MmInvoke(MmMessageType msgType, MmMessage message)
                 ChangeColor();
                 break;
             default:
-                base.MmInvoke(msgType, message);
+                base.MmInvoke(message);
                 break;
         }
     }

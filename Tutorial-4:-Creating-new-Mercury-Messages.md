@@ -27,13 +27,13 @@ When you create your own message types, you'll need to override 3 methods to ens
 Note: The [MmInvoke](https://columbiacgui.github.io/MercuryMessaging/html/interface_mercury_messaging_1_1_i_mm_responder.html#a28c17df0f0de94f789f83d472618110d) method takes a MmMessage as a parameter. MmRelayNodes include a number of utility overrides of MmInvoke that take supported payload (such as string, int, float, etc.) and automatically generate new messages, to simplify development.
 
 All of the default Mercury message types support construction of the message by constructor, where the parameters of the constructor are used to create the payload. For example, in creating a [string message](https://columbiacgui.github.io/MercuryMessaging/html/class_mercury_messaging_1_1_mm_message_string.html):
-```
+```cs
 MmMessageString ms = new MmMessageString(
    "hello_world", //string payload
 );
 ```
 But you could also define it in much more detail:
-```
+```cs
 MmMessageString ms = new MmMessageString(
    "hello_world", //string payload
    MmMethod.MessageString, //MmMethod method type
@@ -91,17 +91,17 @@ We'll need a few new scripts. Create the following: T4_SphereHandler.cs, T4_Cyli
 Open the T4_ColorMessage.cs script.
 
 Now, make the class derive from MmMessage:
-```
+```cs
 public class T4_ColorMessage : MmMessage {
 ```
 
 Let's add our new color payload as a member variable (this is what we'll be passing).
-```
+```cs
 public Color value;
 ```
 
 We'll want a constructor that takes in color:
-```
+```cs
 public T4_ColorMessage(Color iVal,
     MmMethod mmMethod,
     MmMessageType mmMType,
@@ -118,7 +118,7 @@ public T4_ColorMessage(Color iVal,
 
 
 Now, you can also override the Copy method. Overriding Serialize and De-serialize are not necessary for this tutorial:
-```
+```cs
     public override MmMessage Copy()
     {
         T4_ColorMessage newMessage = new T4_ColorMessage(this.value, this.MmMethod, this.MmMessageType, this.MetadataBlock);
@@ -132,7 +132,7 @@ In the Sphere input handler, we'll want to detect various key presses and change
 Start by opening the T4_SphereHandler.cs file.
 
 First, add the following method enum above the class:
-```
+```cs
 public enum T4_myMethods
 {
    UpdateColor = 100,
@@ -140,7 +140,7 @@ public enum T4_myMethods
 ```
 
 And in anticipation of our new message type, also add the following message type enum above the class:
-```
+```cs
 public enum T4_myMsgTypes
 {
    Color = 1100
@@ -148,13 +148,13 @@ public enum T4_myMsgTypes
 ```
 
 Now, make this class a derivation of MmBaseResponder:
-```
+```cs
 public class T4_SphereHandler : MmBaseResponder {
 ```
 
 Next, add the following code to the Update method in T4_InputHandler.cs:
 
-```
+```cs
         if (Input.GetKeyDown(KeyCode.Alpha1))
         {
             GetRelayNode().MmInvoke(
@@ -185,7 +185,7 @@ Next, add the following code to the Update method in T4_InputHandler.cs:
 We need to be able to react to our new message type.
 
 First, make the class derive from MmBaseResponder:
-```
+```cs
 public class T4_CylinderResponder : MmBaseResponder {
 ```
 
@@ -193,7 +193,7 @@ We also need to override the MmBaseResponder's MmInvoke in the scripts where we 
 In this case, add the following code snippet to both `T4_SphereHandler.cs` and `T4_CylinerResponder.cs`.
 This is to respond to our new color message type:
 
-```
+```cs
     public override void MmInvoke(MmMessage message)
     {
 
@@ -214,7 +214,7 @@ This is to respond to our new color message type:
 
 Now, let's create a method that can change the color of the object. Add this to both `T4_SphereHandler.cs` and `T4_CylinerResponder.cs`.
 
-```
+```cs
 public void ChangeColor(Color col)
 {
     GetComponent<MeshRenderer>().material.color = col;

@@ -189,15 +189,9 @@ First, make the class derive from MmBaseResponder:
 public class T4_CylinderResponder : MmBaseResponder {
 ```
 
-Let's create a method that can change the color of the object:
-```
-public void ChangeColor(Color col)
-{
-    GetComponent<MeshRenderer>().material.color = col;
-}
-```
-
-We also need to override the MmBaseResponder's MmInvoke. We will respond to our new color message type:
+We also need to override the MmBaseResponder's MmInvoke in the scripts where we call MmInvoke. 
+In this case, add the following code snippet to both `T4_SphereHandler.cs` and `T4_CylinerResponder.cs`.
+This is to respond to our new color message type:
 
 ```
     public override void MmInvoke(MmMessage message)
@@ -216,6 +210,118 @@ We also need to override the MmBaseResponder's MmInvoke. We will respond to our 
                 break;
         }
     }
+```
+
+Now, let's create a method that can change the color of the object. Add this to both `T4_SphereHandler.cs` and `T4_CylinerResponder.cs`.
+
+```
+public void ChangeColor(Color col)
+{
+    GetComponent<MeshRenderer>().material.color = col;
+}
+```
+
+Your complete `T4_SphereHandler.cs` and `T4_CylinerResponder.cs` should look like this:
+
+### T4_SphereHandler.cs
+
+```cs
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using MercuryMessaging;
+public enum T4_myMethods
+{
+    UpdateColor = 100,
+}
+
+public enum T4_myMsgTypes
+{
+    Color = 1100
+}
+public class T4_SphereHandler : MmBaseResponder
+{
+    // Start is called before the first frame update
+    void Start()
+    {
+        
+    }
+
+    // Update is called once per frame
+    void Update()
+    {
+        if (Input.GetKeyDown(KeyCode.Alpha1))
+        {
+            GetRelayNode().MmInvoke(
+                new T4_ColorMessage(new Color(1, 0, 0, 1),
+                    (MmMethod)T4_myMethods.UpdateColor,
+                    (MmMessageType)T4_myMsgTypes.Color,
+                    new MmMetadataBlock(MmLevelFilter.Child)));
+        }
+        if (Input.GetKeyDown(KeyCode.Alpha2))
+        {
+            GetRelayNode().MmInvoke(
+                new T4_ColorMessage(new Color(0, 1, 0, 1),
+                    (MmMethod)T4_myMethods.UpdateColor,
+                    (MmMessageType)T4_myMsgTypes.Color,
+                    new MmMetadataBlock(MmLevelFilter.Child)));
+        }
+        if (Input.GetKeyDown(KeyCode.Alpha3))
+        {
+            GetRelayNode().MmInvoke(
+                new T4_ColorMessage(new Color(0, 0, 1, 1),
+                    (MmMethod)T4_myMethods.UpdateColor,
+                    (MmMessageType)T4_myMsgTypes.Color,
+                    new MmMetadataBlock(MmLevelFilter.Child)));
+        }
+    }
+}
+```
+
+### T4_CylinerResponder.cs
+
+```cs
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using MercuryMessaging;
+
+public class T4_CylinderResponder : MmBaseResponder
+{
+    public void ChangeColor(Color col)
+    {
+        GetComponent<MeshRenderer>().material.color = col;
+    }
+    
+    public override void MmInvoke(MmMessage message)
+    {
+
+        var type = message.MmMethod;
+
+        switch (type)
+        {
+            case ((MmMethod)T4_myMethods.UpdateColor):
+                Color col = ((T4_ColorMessage) message).value;
+                ChangeColor(col);
+                break;
+            default:
+                base.MmInvoke(message);
+                break;
+        }
+    }
+    
+    // Start is called before the first frame update
+    void Start()
+    {
+        
+    }
+
+    // Update is called once per frame
+    void Update()
+    {
+        
+    }
+}
 ```
 
 That's it, let's test again.

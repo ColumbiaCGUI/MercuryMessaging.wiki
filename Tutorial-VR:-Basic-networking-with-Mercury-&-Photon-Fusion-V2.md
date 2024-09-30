@@ -45,11 +45,11 @@ First, we should create a game object as manager to use Photon Fusion: create an
 
 Then attach the script named "NetworkManager.cs" and "ConnectionManager.cs" under Assets folder to this created empty game object. These two scripts files are only examples for `Assets > Scene > VRTutorial` and we can modify it on needs. 
 
-Next, attach the "RunnerPrefab" from `Assets > Prefabs` to the NetworkManager as public variables. 
+Next, attach the "RunnerPrefab" from `Assets > Prefabs` to the NetworkManager as public variables. You can find "PlayerPrefab" and "Speaker" prefab under Prefabs folder. 
 
 ![RunnerPrefab example](https://github.com/ColumbiaCGUI/MercuryMessaging/blob/xichen0418/Assets/Pictures/RunnerPrefab.png)
 
-We must add some additional code to use the application we created on the Photon Dashboard. Create and Open `T5_fusion_controller.cs` under SceneController (replace the script named T5_SceneController from Tutorial 1).
+After setting these up, we must add some additional code to use the application we created on the Photon Dashboard. Create and Open `T5_fusion_controller.cs` under SceneController (replace the script named T5_SceneController from Tutorial 1).
 
 In the `T5_fusion_controller.cs` script perform the following changes:
 
@@ -65,17 +65,38 @@ using Fusion;
 * We need access to Photon callbacks when connecting and disconnecting to our application. Change the extended class for the script to now say:
 
 ```C#
-public class T5_SceneController : MonoBehaviourPunCallbacks
+public class T5_fusion_controller: NetworkBehaviour
 ```
 
-* When we connect to the Photon application, Photon first attempts to connect to an existing "room". We want to ensure that our scene is synced with the room's scene if we are able to connect. Add the following method:
+* In the network manager we used before, it will help us connect and join the room based on the room ID text from the TMPInputField inside ConnectionManager section and we only need to care about button input to the system. Go to `Assets > Samples > XR Interaction Toolkit > 2.5.4 > Starter Assets` and make sure you added "RightPrimary" to "XRI Default Input Actions" (we will use button 'A' on Oculus controller to trigger user input). Change the Update function for the script to now say:
 
 ```C#
-public override void OnConnectedToMaster()
-{
-    PhotonNetwork.AutomaticallySyncScene = true;
-    PhotonNetwork.JoinRandomRoom();
-}
+ void Update()
+    {
+        networkRunner = networkObject.Runner;
+        if(networkRunner==null)
+        {
+            return;
+        }
+        if(networkRunner.IsRunning== false)
+        {
+            return;
+        }
+        if (turnOffAction.triggered)
+        {
+            active = !active;
+            _myRelayNode.MmInvoke(
+                MmMethod.SetActive,
+                active,
+                new MmMetadataBlock(MmLevelFilter.Child, MmActiveFilter.All, MmSelectedFilter.All, MmNetworkFilter.Network)
+            );
+            _myRelayNode.MmInvoke(
+                MmMethod.SetActive,
+                !active,
+                new MmMetadataBlock(MmLevelFilter.Parent, MmActiveFilter.All, MmSelectedFilter.All, MmNetworkFilter.Network)
+            );
+        }
+    }
 ```
 
 * If no room exists, we need to create a room and join. Add the following method:

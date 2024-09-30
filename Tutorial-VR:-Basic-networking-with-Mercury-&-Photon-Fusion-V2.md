@@ -113,6 +113,8 @@ _myRelayNode.MmInvoke(MmMethod.SetActive, active, new MmMetadataBlock(MmLevelFil
 
 * We add the `MmNetworkResponderPhotonFusion.cs` script to our SceneController. This script makes the SceneController the sender and receiver of networked Mercury messages. 
 
+* Moreover, do not forget to add "MmRelayNode.cs" and "MmBaseResponder.cs" script to Sphere objects and we can rename the game object any name we want.
+
 ![SceneController inspector view](https://github.com/ColumbiaCGUI/MercuryMessaging/blob/xichen0418/Assets/Pictures/SceneController.png)
 
 

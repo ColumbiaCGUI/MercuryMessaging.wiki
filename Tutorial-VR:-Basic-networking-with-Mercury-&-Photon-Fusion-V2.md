@@ -47,7 +47,7 @@ Then attach the script named "NetworkManager.cs" and "ConnectionManager.cs" unde
 
 Next, attach the "RunnerPrefab" from `Assets > Prefabs` to the NetworkManager as public variables. You can find "PlayerPrefab" and "Speaker" prefab under Prefabs folder. 
 
-![RunnerPrefab example](https://github.com/ColumbiaCGUI/MercuryMessaging/blob/xichen0418/Assets/Pictures/RunnerPrefab.png)
+![RunnerPrefab inspector view](https://github.com/ColumbiaCGUI/MercuryMessaging/blob/xichen0418/Assets/Pictures/RunnerPrefab.png)
 
 After setting these up, we must add some additional code to use the application we created on the Photon Dashboard. Create and Open `T5_fusion_controller.cs` under SceneController (replace the script named T5_SceneController from Tutorial 1).
 
@@ -68,7 +68,7 @@ using Fusion;
 public class T5_fusion_controller: NetworkBehaviour
 ```
 
-* In the network manager we used before, it will help us connect and join the room based on the room ID text from the TMPInputField inside ConnectionManager section and we only need to care about button input to the system. Go to `Assets > Samples > XR Interaction Toolkit > 2.5.4 > Starter Assets` and make sure you added "RightPrimary" to "XRI Default Input Actions" (we will use button 'A' on Oculus controller to trigger user input). Change the Update function for the script to now say:
+* In the network manager we used before, it will help us connect and join the room based on the room ID text from the TMPInputField inside ConnectionManager section and we only need to care about button input to the system. Go to `Assets > Samples > XR Interaction Toolkit > 2.5.4 > Starter Assets` and make sure you added "RightPrimary" to "XRI Default Input Actions" (we will use button 'A' on Oculus controller to trigger user input, same function for Space button as previous non-VR tutorial). Change the Update function for the script to now say:
 
 ```C#
  void Update()
@@ -99,21 +99,6 @@ public class T5_fusion_controller: NetworkBehaviour
     }
 ```
 
-* If no room exists, we need to create a room and join. Add the following method:
-
-```C#
-public override void OnJoinRandomFailed(short returnCode, string message)
-{
-    int randomRoomNumber = Random.Range(0, 1000);
-    RoomOptions roomOptions = new RoomOptions();
-    roomOptions.IsVisible = true;
-    roomOptions.IsOpen = true;
-    roomOptions.MaxPlayers = (byte)5; // Or whatever you want
-
-    PhotonNetwork.CreateRoom("Room" + randomRoomNumber, roomOptions);
-}
-```
-
 # Send Networked Messages
 
 To send networked messages, we must revisit our MmMetadataBlock to add a few parameters.
@@ -124,6 +109,11 @@ To send networked messages, we must revisit our MmMetadataBlock to add a few par
 _myRelayNode.MmInvoke(MmMethod.SetActive, active, new MmMetadataBlock(MmLevelFilter.Child, MmActiveFilter.All, MmSelectedFilter.All, MmNetworkFilter.Network));
 ```
 
-* Attach the `T5_SceneController.cs` script to our SceneController.
+* Attach the `T5_scene_controller.cs` script to our SceneController.
 
-* We add the `MmNetworkResponderPhoton.cs` script to our SceneController. You should see a `PhotonView` automatically added to the SceneController. This script makes the SceneController the sender and receiver of networked Mercury messages.
+* We add the `MmNetworkResponderPhotonFusion.cs` script to our SceneController. This script makes the SceneController the sender and receiver of networked Mercury messages. 
+
+![SceneController inspector view](https://github.com/ColumbiaCGUI/MercuryMessaging/blob/xichen0418/Assets/Pictures/SceneController.png)
+
+
+

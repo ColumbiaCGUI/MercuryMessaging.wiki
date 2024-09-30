@@ -41,7 +41,7 @@ Now that the application is linked, it is time to start using Mercury and Photon
 
 # Connect Scene to Photon
 
-First, we should create a game object as manager to use Photon Fusion: create an empty game object named Manager under the scene `Assets > MercuryMessaging > Tutorials > TutorialVR > TutorialVR.unity`. 
+First, we should create a game object as manager to use Photon Fusion: create an empty game object named Manager under the scene `Assets > MercuryMessaging > Tutorials > TutorialVRBasic > TutorialVR.unity`. 
 
 Then attach the script named "NetworkManager.cs" and "ConnectionManager.cs" under Assets folder to this created empty game object. These two scripts files are only examples for `Assets > Scene > VRTutorial` and we can modify it on needs. 
 

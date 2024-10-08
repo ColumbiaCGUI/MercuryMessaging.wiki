@@ -49,7 +49,7 @@ Next, attach the "RunnerPrefab" from `Assets > Prefabs` to the NetworkManager as
 
 ![RunnerPrefab inspector view](https://github.com/ColumbiaCGUI/MercuryMessaging/blob/xichen0418/Assets/Pictures/RunnerPrefab.png)
 
-After setting these up, we must add some additional code to use the application we created on the Photon Dashboard. Create and Open `T5_fusion_controller.cs` under SceneController (replace the script named T5_SceneController from Tutorial 1).
+After setting these up, we should add some additional code to use the application we created on the Photon Dashboard. Create and Open `T5_fusion_controller.cs` under SceneController (replace the script named T5_SceneController from Tutorial 1).
 
 In the `T5_fusion_controller.cs` script perform the following changes:
 

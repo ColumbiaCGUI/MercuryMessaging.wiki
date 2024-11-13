@@ -68,5 +68,4 @@ The `DataRecorder.cs` script listens to the trial data message and keep them in 
 Once a session completes, it saves the trial data to a CSV file.
 
 ## Further Readings
-* [Tutorial VR: Basic networking with Mercury & Photon Fusion V2](https://github.com/ColumbiaCGUI/MercuryMessaging/wiki/Tutorial-VR:-Basic-networking-with-Mercury-&-Photon-Fusion-V2)
-* [Tutorial 7: Task Management](https://github.com/ColumbiaCGUI/MercuryMessaging/wiki/Tutorial-7:-Task-Management)
+* [Tutorial 5a: Basic networking with Mercury & Photon Fusion V2](https://github.com/ColumbiaCGUI/MercuryMessaging/wiki/Tutorial-5a:-Basic-networking-with-Mercury-&-Photon-Fusion-V2)

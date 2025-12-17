@@ -1,138 +1,432 @@
-[Return to Tutorials](https://github.com/ColumbiaCGUI/MercuryMessaging/wiki/Tutorials)
+# Tutorial 2: Basic Routing
 
-![Basic scene layout with 3 objects.](https://github.com/ColumbiaCGUI/MercuryMessaging/wiki/Images/Tutorial2/Tutorial2.png)
+## Overview
 
-In this tutorial, we'll explore some basic routing options with Mercury Messaging.
+MercuryMessaging's power comes from its flexible routing system. Messages can flow in different directions through the hierarchy, target only certain responders, and be filtered by various criteria. This tutorial covers the routing fundamentals.
 
-Mercury Messages are highly customizable. Both in terms of payload of the message and routing capabilities.
+## What You'll Learn
 
-# Messaging Routing: [MmMetadataBlock](https://columbiacgui.github.io/MercuryMessaging/html/class_mercury_messaging_1_1_mm_metadata_block.html)
-Messages contain a MetadataBlock which defines a number of variables used by Relay Nodes in routing decisions.
-* Level flag: In the relay node’s routing table, other relay nodes can be either “child” or “parent,” with responders always designated as “self.”  Can include one or more of: 
-   * Children
-   * Self 
-   * Parents
-* Active flag: This specifies whether a message should be passed to active components only or also to disabled components (assuming that the application supports enabling and disabling components). Supports:
-   * ActiveOnly
-   * All 
-* Selected flag: It enables the programmer to define one or more components as selected and pass messages only
-to those components. Basic MmRelayNodes don't use this for routing. The [MmRelaySwitchNode](https://columbiacgui.github.io/MercuryMessaging/html/class_mercury_messaging_1_1_mm_relay_switch_node.html), described in [Tutorial 6](https://github.com/ColumbiaCGUI/MercuryMessaging/wiki/Tutorial-6:-Switch-Nodes-and-Advanced-Routing), allows only one of the children of the relay node to be selected at a given time and passes messages to only that selected child. Supported values:
-   * SelectedOnly
-   * All
-* Mercury tags. Are an enumerated set of application-specific flags. 
-   * By default, messages are assigned the “everything” tag and are propagated to all responders without paying attention to this flag. Setting this flag to anything other than the default value allows the programmer to limit responders to those that have the matching tag assigned in the routing table.
-* Network flag. This allows programmers to easily specify whether messages should be propagated across network connections, if any. Supports:
-   * LocalOnly
-   * NetworkOnly
-   * Both
+- **Level Filters**: Control message direction (up, down, both)
+- **Active Filters**: Target active or inactive GameObjects
+- **Routing with Traditional and DSL APIs**
+- **Common routing patterns**
 
-# Scene set-up
-* To get started, open up the Tutorial2_Base scene.
-* The scene contains 3 objects: a Cube, Cylinder, and Sphere.
-   * Start by adding a MmRelayNode to each item (select each item, then **Add Component**, then type MmRelayNode).
-* Now we'll want to set up the Mercury hierarchy. The cube will be the parent of the Cylinder, which in turn is a parent of the Sphere.
-   * Select the cube
-   * Press the "+" button in the routing table, and then drag-and-drop the Cylinder GameObject onto the empty behavior field for the newly created row. 
-   * You should see that the name field is taken from the GameObject name automatically. Additionally, the item is labeled a "Child" level item. 
-       * You can change the name if you want.
-   * Now select the Cylinder, create a new entry in the routing table, and drag-and-drop the sphere GameObject into the behavior field.
-   * Great! You've set up the relationships in the Mercury hierarchy.
-* Next, we'll need to add some MmBaseResponders to the Cube and Sphere.
-    * Select each GameObject, then **Add Component**, then type MmBaseResponder.
+## Prerequisites
 
-# Message invocation
-Now let's create a script that can send a message through the relay node to it's children.
+- Completed [Tutorial 1: Introduction](Tutorial-1-Introduction)
+- Basic hierarchy setup with MmRelayNode components
 
-* In your project folder, create a new C# script. Let's name this "T2_SceneController.cs." Open the file to edit.
-* Add this component to the cylinder object.
-* Open the script in an editor.
-* Add the "using MercuryMessaging;" directive to the top of the file, under the current list of directives.
-* Since this script isn't an MmResponder, let's get a handle to the MmRelayNode on the same object.
-* Create a member variable in the script to store the relay node. 
-* Also, create two member variables to store our current state, per direction.
+---
+
+## Level Filters (Message Direction)
+
+The `MmLevelFilter` controls which direction messages travel through the hierarchy:
+
+| Filter | Description | Use Case |
+|--------|-------------|----------|
+| `Self` | Only the sending node | Local processing |
+| `Child` | Direct children only | One level down |
+| `Parent` | Direct parents only | One level up |
+| `SelfAndChildren` | Self + descendants (DEFAULT) | Broadcast to subtree |
+| `SelfAndParent` | Self + ancestors | Notify up the chain |
+| `SelfAndBidirectional` | All connected nodes | Full propagation |
+
+### Visual Diagram
 
 ```
-MmRelayNode _myRelayNode;
-bool activeUp = true;
-bool activeDown = true;
+      GrandParent
+           │
+         Parent  ◄─── relay.Send("x").ToParents()
+           │
+      ═══ Self ═══  ◄─── relay.Send("x") [default: SelfAndChildren]
+         /    \
+     Child1  Child2  ◄─── relay.Send("x").ToChildren()
+        │
+   Grandchild  ◄─── relay.Send("x").ToDescendants()
 ```
 
-* Your `Start` function should look like this:
+---
+
+## Routing Examples
+
+### Traditional API
+
+```csharp
+using MercuryMessaging;
+
+public class RoutingExamples : MonoBehaviour
+{
+    private MmRelayNode relay;
+
+    void Start()
+    {
+        relay = GetComponent<MmRelayNode>();
+    }
+
+    void SendToChildren()
+    {
+        // Send only to direct children
+        relay.MmInvoke(
+            MmMethod.MessageString,
+            "Hello children",
+            new MmMetadataBlock(MmLevelFilter.Child)
+        );
+    }
+
+    void SendToParent()
+    {
+        // Send only to direct parent
+        relay.MmInvoke(
+            MmMethod.MessageString,
+            "Hello parent",
+            new MmMetadataBlock(MmLevelFilter.Parent)
+        );
+    }
+
+    void SendToAll()
+    {
+        // Send in all directions
+        relay.MmInvoke(
+            MmMethod.MessageString,
+            "Hello everyone",
+            new MmMetadataBlock(MmLevelFilter.SelfAndBidirectional)
+        );
+    }
+}
+```
+
+### DSL API (Recommended)
+
+The Fluent DSL makes routing much cleaner:
+
+```csharp
+using MercuryMessaging;
+
+public class RoutingExamplesDSL : MonoBehaviour
+{
+    private MmRelayNode relay;
+
+    void Start()
+    {
+        relay = GetComponent<MmRelayNode>();
+    }
+
+    void SendToChildren()
+    {
+        // Direct children only
+        relay.Send("Hello children").ToChildren().Execute();
+    }
+
+    void SendToDescendants()
+    {
+        // All descendants (children, grandchildren, etc.)
+        relay.Send("Hello descendants").ToDescendants().Execute();
+    }
+
+    void SendToParent()
+    {
+        // Direct parent only
+        relay.Send("Hello parent").ToParents().Execute();
+    }
+
+    void SendToAncestors()
+    {
+        // All ancestors (parent, grandparent, etc.)
+        relay.Send("Hello ancestors").ToAncestors().Execute();
+    }
+
+    void SendToSiblings()
+    {
+        // Same-level nodes (share same parent)
+        relay.Send("Hello siblings").ToSiblings().Execute();
+    }
+
+    void SendToAll()
+    {
+        // All connected nodes (bidirectional)
+        relay.Send("Hello everyone").ToAll().Execute();
+    }
+}
+```
+
+### Property-Based Routing (Shortest)
+
+For the most concise syntax:
+
+```csharp
+// Property routing - auto-executes!
+relay.To.Children.Send("Hello");
+relay.To.Parents.Send("Notify");
+relay.To.Descendants.Send(42);
+relay.To.Ancestors.Send(true);
+```
+
+**Expected Output (varies by target):**
+```
+Child1: Received 'Hello'
+Child2: Received 'Hello'
+```
+
+---
+
+## Direction Methods Reference
+
+| DSL Method | Traditional Equivalent | Description |
+|------------|----------------------|-------------|
+| `.ToChildren()` | `MmLevelFilter.Child` | Direct children only |
+| `.ToParents()` | `MmLevelFilter.Parent` | Direct parents only |
+| `.ToDescendants()` | `MmLevelFilter.SelfAndChildren` | Self + all descendants |
+| `.ToAncestors()` | `MmLevelFilter.SelfAndParent` | Self + all ancestors |
+| `.ToSiblings()` | N/A (custom) | Same-level nodes |
+| `.ToAll()` | `MmLevelFilter.SelfAndBidirectional` | All directions |
+| `.ToSelf()` | `MmLevelFilter.Self` | Only the sender |
+
+---
+
+## Active Filter
+
+Control whether inactive GameObjects receive messages:
+
+### Traditional API
+
+```csharp
+// Only active GameObjects (default)
+relay.MmInvoke(
+    MmMethod.Initialize,
+    new MmMetadataBlock(MmLevelFilter.Child, MmActiveFilter.Active)
+);
+
+// Include inactive GameObjects
+relay.MmInvoke(
+    MmMethod.Initialize,
+    new MmMetadataBlock(MmLevelFilter.Child, MmActiveFilter.All)
+);
+```
+
+### DSL API
+
+```csharp
+// Only active GameObjects (default)
+relay.Send("Hello").ToChildren().Active().Execute();
+
+// Include inactive GameObjects
+relay.Send("Hello").ToChildren().IncludeInactive().Execute();
+```
+
+---
+
+## Practical Example: UI Menu System
+
+Here's a real-world example of a menu system using routing:
+
+### Hierarchy Setup
 
 ```
-        public void Start () {
-            _myRelayNode = GetComponent<MmRelayNode>();
+MenuManager (MmRelayNode + MenuController)
+  ├── MainMenu (MmRelayNode + MenuPanel)
+  │     ├── PlayButton (MmRelayNode + ButtonResponder)
+  │     └── SettingsButton (MmRelayNode + ButtonResponder)
+  ├── SettingsMenu (MmRelayNode + MenuPanel)
+  │     ├── VolumeSlider (MmRelayNode + SliderResponder)
+  │     └── BackButton (MmRelayNode + ButtonResponder)
+  └── GameplayUI (MmRelayNode + GameplayPanel)
+```
+
+### MenuController.cs
+
+```csharp
+using UnityEngine;
+using MercuryMessaging;
+
+public class MenuController : MmBaseResponder
+{
+    private MmRelayNode relay;
+
+    void Start()
+    {
+        relay = GetComponent<MmRelayNode>();
+        ShowMainMenu();
+    }
+
+    public void ShowMainMenu()
+    {
+        // Deactivate all menus first
+        relay.Send(false).ToChildren().Execute();
+        // Then activate MainMenu specifically (by tag)
+        relay.Send(true).ToChildren().WithTag(MmTag.Tag0).Execute();
+    }
+
+    public void ShowSettings()
+    {
+        relay.Send(false).ToChildren().Execute();
+        relay.Send(true).ToChildren().WithTag(MmTag.Tag1).Execute();
+    }
+
+    // Child buttons notify parent when clicked
+    protected override void ReceivedMessage(MmMessageString msg)
+    {
+        switch (msg.value)
+        {
+            case "PlayClicked":
+                StartGame();
+                break;
+            case "SettingsClicked":
+                ShowSettings();
+                break;
+            case "BackClicked":
+                ShowMainMenu();
+                break;
         }
+    }
+
+    void StartGame()
+    {
+        Debug.Log("Starting game...");
+    }
+}
 ```
 
-* Let's add a few lines in the Update method to handle input. 
-   * If the space bar is pressed, a message will be sent to this object's childrens' relay nodes. 
-   * If the enter button is pressed, a message will be sent to this object's parents' relay nodes.
-Your update method should look like this:
-```
-        void Update () {
-            if(Input.GetKeyDown(KeyCode.Space))
-            {
-                activeUp = !activeUp;
-                _myRelayNode.MmInvoke(MmMethod.SetActive, activeUp);
-            }
-            else if(Input.GetKeyDown(KeyCode.Return))
-            {
-                activeDown = !activeDown;
-                _myRelayNode.MmInvoke(MmMethod.SetActive, activeDown);
-            }
-         }
-```
+### ButtonResponder.cs
 
-This uses the default routing block provided by Mercury. 
+```csharp
+using UnityEngine;
+using MercuryMessaging;
 
-# Test Scene
-We're ready to test.
+public class ButtonResponder : MmBaseResponder
+{
+    [SerializeField] private string buttonId = "Button";
 
-* Go back to your Unity scene and press Play.
-* Once the scene is started: 
-   * Press the space bar to toggle the Sphere in the scene.
-   * Press the enter button to toggle the Cube in the scene.
+    public void OnButtonClick()
+    {
+        // Notify parent that this button was clicked
+        this.Send($"{buttonId}Clicked").ToParents().Execute();
+    }
 
-With the code we have, we'll run into certain issues.
-* We can only affect the child object, the Sphere.
-* We also can't turn it back on.
-   * This is because we didn't specify a metadata block. We're relying on the default one, which sends a message to "self" and "children" level responders and relay nodes. Additionally, it routes only to objects whose GameObjects are enabled. Obviously, once we've sent a SetActive:false message, the GameObject will be off and the next call won't execute on it by default.
-
-Let's fix that.
-
-# The Metadata Block
-We'll want to add a metadata block to each MmInvoke.
-In both calls, we'll want to make sure we set the ActiveFilter parameter to true.
-
-
-```
-        void Update () {
-            if(Input.GetKeyDown(KeyCode.Space))
-            {
-                activeUp = !activeUp;
-                _myRelayNode.MmInvoke(MmMethod.SetActive, activeUp,
-                   new MmMetadataBlock(MmLevelFilter.Child, MmActiveFilter.All));
-            }
-            else if(Input.GetKeyDown(KeyCode.Return))
-            {
-                activeDown = !activeDown;
-                _myRelayNode.MmInvoke(MmMethod.SetActive, activeDown,
-                   new MmMetadataBlock(MmLevelFilter.Parent, MmActiveFilter.All));
-            }
-         }
+    protected override void ReceivedMessage(MmMessageBool msg)
+    {
+        // Show/hide based on message
+        gameObject.SetActive(msg.value);
+    }
+}
 ```
 
-# Test Again
-Let's test again.
+---
 
-* Go back to your Unity scene and press Play.
-* Once the scene is started: 
-   * Press the space bar to toggle the Sphere in the scene.
-   * Press the enter button to toggle the Cube in the scene.
+## Combining Filters
 
-Now toggling is working properly.
+You can combine multiple filters in a single message:
 
-Awesome, you have explored basic routing!
+### DSL Syntax
 
-In the [next tutorial](https://github.com/ColumbiaCGUI/MercuryMessaging/wiki/Tutorial-3:-Creating-your-own-Mercury-responders) you'll create your own responders.
+```csharp
+// Send to active children with Tag0
+relay.Send("Hello")
+    .ToChildren()
+    .Active()
+    .WithTag(MmTag.Tag0)
+    .Execute();
+
+// Send to all descendants, include inactive, over network
+relay.Send("Sync")
+    .ToDescendants()
+    .IncludeInactive()
+    .NetworkOnly()
+    .Execute();
+```
+
+### Traditional Syntax
+
+```csharp
+relay.MmInvoke(
+    MmMethod.MessageString,
+    "Hello",
+    new MmMetadataBlock(
+        MmLevelFilter.Child,
+        MmActiveFilter.Active,
+        MmSelectedFilter.All,
+        MmNetworkFilter.Local,
+        MmTag.Tag0
+    )
+);
+```
+
+---
+
+## Common Routing Patterns
+
+### Pattern 1: Broadcast to Subtree
+
+Send initialization to all descendants:
+
+```csharp
+// DSL (recommended)
+relay.BroadcastInitialize();
+
+// Or explicitly
+relay.Send(MmMethod.Initialize).ToDescendants().Execute();
+```
+
+### Pattern 2: Notify Parent
+
+Child reports completion to parent:
+
+```csharp
+// From responder
+this.NotifyComplete();
+
+// Or explicitly
+this.Send("TaskDone").ToParents().Execute();
+```
+
+### Pattern 3: Sibling Communication
+
+Notify siblings (share same parent):
+
+```csharp
+relay.Send("SiblingUpdate").ToSiblings().Execute();
+```
+
+### Pattern 4: Full Propagation
+
+Send to entire hierarchy:
+
+```csharp
+relay.Send("GlobalRefresh").ToAll().Execute();
+```
+
+---
+
+## Common Mistakes
+
+| Mistake | Solution |
+|---------|----------|
+| Message goes wrong direction | Check your level filter (ToChildren vs ToParents) |
+| Inactive objects not receiving | Use `.IncludeInactive()` or `MmActiveFilter.All` |
+| Message not reaching grandchildren | Use `.ToDescendants()` instead of `.ToChildren()` |
+| Forgot `.Execute()` | DSL chains require `.Execute()` at the end (except Tier 1 methods) |
+
+---
+
+## Try This
+
+Test your routing knowledge:
+
+1. **Compare ToChildren vs ToDescendants** - Create a 3-level hierarchy (Parent → Child → Grandchild). Send a message using `.ToChildren()` and note which objects receive it. Then try `.ToDescendants()`. What's the difference?
+
+2. **Send to inactive objects** - Deactivate one child GameObject, then send a message with `.IncludeInactive()`. Does the inactive object receive it?
+
+3. **Create a sibling communication pattern** - Set up 3 children under the same parent. Have one child send a message using `.ToSiblings()`. Which objects receive it?
+
+4. **Build the menu system** - Implement the UI Menu System example above. Add keyboard shortcuts to switch between menus.
+
+---
+
+## Next Steps
+
+- **[Tutorial 3: Custom Responders](Tutorial-3-Custom-Responders)** - Handle custom methods
+- **[Tutorial 4: Custom Messages](Tutorial-4-Custom-Messages)** - Create custom message types
+- **[Tutorial 5: Fluent DSL API](Tutorial-5-Fluent-DSL-API)** - Complete DSL reference
+
+---
+
+*Tutorial 2 of 14 - MercuryMessaging Wiki*

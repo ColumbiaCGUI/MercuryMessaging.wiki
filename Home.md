@@ -1,23 +1,68 @@
-# MercuryMessaging 
+# MercuryMessaging
 
-## Downloading MercuryMessaging
+**Version 4.0.0** - A hierarchical message routing framework for Unity
 
-To get the MercuryMessaging Toolkit, please visit check-out the code from GitHub.
+MercuryMessaging enables loosely-coupled communication between GameObjects through a message-based architecture, eliminating the need for direct component references.
 
-[GitHub](https://github.com/ColumbiaCGUI/MercuryMessaging)
+## What's New in 4.0.0
 
-If you downloaded the source from GitHub, please drag and drop the
-        root folder of MercuryMessaging, *MercuryMessaging* into the Assets folder of your
-        project.
+- **Fluent DSL API** - Modern chainable API with 77% code reduction
+- **FishNet Integration** - Primary networking backend (replaces PUN2)
+- **Photon Fusion 2 Support** - Alternative networking option
+- **12 Comprehensive Tutorials** - Step-by-step learning path
+- **Performance Optimizations** - 2-2.2x frame time improvement
+
+## Installation
+
+### Option 1: Unity Package (Recommended)
+1. Download `MercuryMessaging-4.0.0.unitypackage` from [Releases](https://github.com/ColumbiaCGUI/MercuryMessaging/releases)
+2. Import into your Unity 2021.3+ project
+
+### Option 2: Clone from GitHub
+```bash
+git clone https://github.com/ColumbiaCGUI/MercuryMessaging.git
+```
+Copy the `Assets/MercuryMessaging/` folder into your project's Assets folder.
 
 ## Getting Started
 
-Now that you have the toolkit installed, you'll probably want to check out a
-tutorial.
+Start with the tutorials in the sidebar:
 
-Please see our tutorials page at the site: [MercuryMessaging Tutorials](https://github.com/ColumbiaCGUI/MercuryMessaging/wiki/Tutorials).
+1. [[Tutorial 1: Introduction|Tutorial-1:-Introduction]] - Basic concepts
+2. [[Tutorial 2: Basic Routing|Tutorial-2:-Basic-Routing]] - Message direction and filtering
+3. [[Tutorial 3: Custom Responders|Tutorial-3:-Custom-Responders]] - Create message handlers
+4. [[Tutorial 4: Custom Messages|Tutorial-4:-Custom-Messages]] - Define custom message types
+5. [[Tutorial 5: Fluent DSL API|Tutorial-5:-Fluent-DSL-API]] - Modern API (recommended)
 
 ## Documentation
 
-Complete Documentation for the toolkit can be found on the toolkit's
-[documentation page](https://columbiacgui.github.io/MercuryMessaging/).
+- [API Documentation](https://columbiacgui.github.io/MercuryMessaging/) - Doxygen-generated reference
+- [GitHub Repository](https://github.com/ColumbiaCGUI/MercuryMessaging) - Source code and issues
+
+## Quick Example
+
+```csharp
+using MercuryMessaging;
+
+public class MyResponder : MmBaseResponder
+{
+    void Start()
+    {
+        // Fluent DSL - send message to all children
+        GetComponent<MmRelayNode>()
+            .Send("Hello")
+            .ToChildren()
+            .Execute();
+    }
+
+    protected override void ReceivedMessage(MmMessageString msg)
+    {
+        Debug.Log($"Received: {msg.value}");
+    }
+}
+```
+
+## Support
+
+- [GitHub Issues](https://github.com/ColumbiaCGUI/MercuryMessaging/issues) - Bug reports and feature requests
+- [Columbia CGUI Lab](https://graphics.cs.columbia.edu/home/home/) - Research group

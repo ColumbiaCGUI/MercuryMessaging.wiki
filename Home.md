@@ -9,14 +9,23 @@ MercuryMessaging enables loosely-coupled communication between GameObjects throu
 - **Fluent DSL API** - Modern chainable API with 77% code reduction
 - **FishNet Integration** - Primary networking backend (replaces PUN2)
 - **Photon Fusion 2 Support** - Alternative networking option
-- **12 Comprehensive Tutorials** - Step-by-step learning path
+- **14 Comprehensive Tutorials** - Step-by-step learning path
 - **Performance Optimizations** - 2-2.2x frame time improvement
+
+## Unity Compatibility
+
+| Version | Unity Support |
+|---------|---------------|
+| **4.0.0** | Built and tested on Unity 6.3.1 LTS |
+| **3.0.0** | Compatible with Unity 2021, 2022, and 2023 |
+
+If you need support for earlier Unity versions, use [v3.0.0 release](https://github.com/ColumbiaCGUI/MercuryMessaging/releases/tag/v3.0.0).
 
 ## Installation
 
 ### Option 1: Unity Package (Recommended)
 1. Download `MercuryMessaging-4.0.0.unitypackage` from [Releases](https://github.com/ColumbiaCGUI/MercuryMessaging/releases)
-2. Import into your Unity 2021.3+ project
+2. Import into your Unity project (see compatibility table above)
 
 ### Option 2: Clone from GitHub
 ```bash

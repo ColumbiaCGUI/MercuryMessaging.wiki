@@ -17,9 +17,9 @@
 * [[Tutorial 10: Application State|Tutorial-10:-Application-State]]
 * [[Tutorial 11: Advanced Networking|Tutorial-11:-Advanced-Networking]]
 * [[Tutorial 12: VR Experiment|Tutorial-12:-VR-Experiment]]
+* [[Tutorial 13: Spatial & Temporal|Tutorial-13:-Spatial-&-Temporal-Filtering]]
+* [[Tutorial 14: Performance|Tutorial-14:-Performance-Optimization]]
 
 ## Reference
 
-* [[API Reference]]
-* [[Performance]]
-* [[Contributing]]
+* [[Troubleshooting]]

@@ -28,13 +28,13 @@ MercuryMessaging uses a 3-layer architecture for network abstraction:
 ```
 ┌─────────────────────────────────────────────────┐
 │              MmNetworkBridge                    │ ← Orchestrator
-│  (Singleton, coordinates all network activity) │
+│  (Singleton, coordinates all network activity)  │
 ├─────────────────────────────────────────────────┤
 │         IMmNetworkBackend                       │ ← Transport Layer
-│  (FishNetBackend, Fusion2Backend, Custom...)   │
+│  (FishNetBackend, Fusion2Backend, Custom...)    │
 ├─────────────────────────────────────────────────┤
 │        IMmGameObjectResolver                    │ ← ID Resolution
-│  (FishNetResolver, Fusion2Resolver, Custom...) │
+│  (FishNetResolver, Fusion2Resolver, Custom...)  │
 └─────────────────────────────────────────────────┘
 ```
 

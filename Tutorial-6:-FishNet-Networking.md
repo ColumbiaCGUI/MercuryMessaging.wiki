@@ -26,25 +26,25 @@ MercuryMessaging networking uses three key components:
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│                    Your Application Code                     │
+│                    Your Application Code                    │
 │         relay.Send("Hello").ToDescendants().OverNetwork()   │
 └─────────────────────────────┬───────────────────────────────┘
                               │
 ┌─────────────────────────────▼───────────────────────────────┐
-│                      MmNetworkBridge                         │
+│                      MmNetworkBridge                        │
 │    - Serializes/Deserializes messages (MmBinarySerializer)  │
 │    - Resolves network IDs to GameObjects                    │
 └─────────────────────────────┬───────────────────────────────┘
                               │
 ┌─────────────────────────────▼───────────────────────────────┐
-│                      FishNetBackend                          │
+│                      FishNetBackend                         │
 │    - Implements IMmNetworkBackend                           │
 │    - Uses FishNet Broadcast system                          │
 │    - Handles connection events                              │
 └─────────────────────────────┬───────────────────────────────┘
                               │
 ┌─────────────────────────────▼───────────────────────────────┐
-│                         FishNet                              │
+│                         FishNet                             │
 │    - Actual network transport (TCP/UDP)                     │
 │    - Manages connections, lobbies, etc.                     │
 └─────────────────────────────────────────────────────────────┘

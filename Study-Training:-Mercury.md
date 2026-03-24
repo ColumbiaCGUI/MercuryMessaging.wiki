@@ -6,7 +6,7 @@ This tutorial teaches the Mercury messaging concepts needed for the study tasks.
 
 ## 1. Adding MmRelayNode and Registering Routing
 
-Mercury routes messages through Unity's **Transform hierarchy**. Every GameObject that sends or receives messages needs an **MmRelayNode** component.
+Mercury routes messages through its own **routing table**. The routing table typically mirrors Unity's Transform hierarchy, but connections must be **explicitly registered**. Every GameObject that sends or receives messages needs an **MmRelayNode** component.
 
 **Steps to add MmRelayNode:**
 1. Select a GameObject in the Hierarchy panel
@@ -41,7 +41,7 @@ void Start()
 }
 ```
 
-> **Key insight:** The Hierarchy defines the routing topology — parent-child layout determines who can talk to whom. But you must **register** each relay node so Mercury knows the connection exists.
+> **Key insight:** The routing table defines the routing topology — parent-child layout determines who can talk to whom. But you must **register** each relay node so Mercury knows the connection exists.
 
 > **Note:** Responders on the **same** GameObject as a relay node are registered automatically. This manual step is only needed for relay-to-relay connections across different GameObjects.
 

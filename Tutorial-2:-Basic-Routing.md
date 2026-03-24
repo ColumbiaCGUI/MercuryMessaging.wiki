@@ -18,6 +18,26 @@ MercuryMessaging's power comes from its flexible routing system. Messages can fl
 
 ---
 
+## Routing Table Registration
+
+Mercury routes messages through its own **routing table**, not directly through Unity's Transform hierarchy. When you place GameObjects as children in the Editor, MmRelayNode auto-discovers them at Awake. But if you create or reparent objects at runtime, you must register connections explicitly:
+
+```csharp
+// After setting up the hierarchy at runtime:
+var parentRelay = parent.GetComponent<MmRelayNode>();
+var childRelay = child.GetComponent<MmRelayNode>();
+
+// Register child in parent's routing table
+parentRelay.MmAddToRoutingTable(childRelay, MmLevelFilter.Child);
+childRelay.AddParent(parentRelay);
+```
+
+Without this step, runtime-created relay nodes will not receive messages.
+
+> **Static hierarchies** (placed in the Editor) are auto-registered — no manual step needed.
+
+---
+
 ## Level Filters (Message Direction)
 
 The `MmLevelFilter` controls which direction messages travel through the hierarchy:

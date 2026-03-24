@@ -2,12 +2,12 @@
 
 ## Overview
 
-MercuryMessaging is a hierarchical message-passing framework for Unity that enables loosely-coupled communication between GameObjects. Instead of direct component references, you send messages that flow through the scene hierarchy—making your code more modular, testable, and maintainable.
+MercuryMessaging is a hierarchical message-passing framework for Unity that enables loosely-coupled communication between GameObjects. Instead of direct component references, you send messages that flow through an explicit routing table (which typically mirrors the scene hierarchy)—making your code more modular, testable, and maintainable.
 
 ## What You'll Learn
 
 - The core components: **MmRelayNode** and **MmResponder**
-- How messages flow through the hierarchy
+- How messages flow through the routing table
 - Basic message sending with both Traditional and DSL APIs
 - Setting up your first messaging hierarchy
 
@@ -322,13 +322,15 @@ ChildResponder: Refreshed
 | Message not received | Ensure both parent and child have `MmRelayNode` components |
 | Responder not triggered | Check that your responder inherits from `MmBaseResponder` |
 | Wrong message type | Override the correct `ReceivedMessage()` overload for your data type |
-| Hierarchy not connected | Responders must be children of the sending relay node's GameObject |
+| Hierarchy not connected | Ensure relay nodes are registered:  +  for runtime setup. Static hierarchies auto-register at Awake. |
 
 ---
 
-## Understanding the Hierarchy
+## Understanding Message Routing
 
-Messages flow through the Unity hierarchy structure:
+Messages flow through Mercury's **routing table**, which typically mirrors the Unity hierarchy. When you place GameObjects as children in the Editor, MmRelayNode auto-discovers them at Awake. For runtime changes, you must explicitly register connections.
+
+**Static (Editor) hierarchy** — auto-registered:
 
 ```
 RootNode (MmRelayNode)

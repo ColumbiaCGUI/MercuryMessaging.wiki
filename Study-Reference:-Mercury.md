@@ -2,7 +2,7 @@
 
 ## Setup
 
-Every messaging node needs an **MmRelayNode** component. Responders extend **MmBaseResponder** (auto-adds MmRelayNode). The Unity Hierarchy defines message routing.
+Every messaging node needs an **MmRelayNode** component. Responders extend **MmBaseResponder** (auto-adds MmRelayNode). Mercury uses its own **routing table** for message routing. Connections are registered via `MmAddToRoutingTable()` + `AddParent()`.
 
 ### Routing Table Registration (Required)
 

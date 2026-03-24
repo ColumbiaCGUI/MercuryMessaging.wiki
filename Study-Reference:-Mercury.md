@@ -4,6 +4,12 @@
 
 Every messaging node needs an **MmRelayNode** component. Responders extend **MmBaseResponder** (auto-adds MmRelayNode). The Unity Hierarchy defines message routing.
 
+### Routing Table Registration (Required)
+
+Child relay nodes must be registered with their parent's routing table:
+
+Without this, messages will not flow between relay nodes.
+
 ---
 
 ## Tier 1: Auto-Execute Methods

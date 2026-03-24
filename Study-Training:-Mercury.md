@@ -4,25 +4,46 @@ This tutorial teaches the Mercury messaging concepts needed for the study tasks.
 
 ---
 
-## 1. Adding MmRelayNode to GameObjects
+## 1. Adding MmRelayNode and Registering Routing
 
 Mercury routes messages through Unity's **Transform hierarchy**. Every GameObject that sends or receives messages needs an **MmRelayNode** component.
 
-**Steps:**
+**Steps to add MmRelayNode:**
 1. Select a GameObject in the Hierarchy panel
 2. In the Inspector, click **Add Component**
 3. Search for **MmRelayNode** and add it
 
-The parent-child relationships in the Hierarchy panel define the message routing topology — no manual wiring is needed.
+The parent-child relationships in the Hierarchy panel define the message routing topology:
 
 ```
-Parent [MmRelayNode]         ← can send DOWN to children
-├── ChildA [MmRelayNode]     ← receives messages from Parent
-├── ChildB [MmRelayNode]     ← receives messages from Parent
-└── ChildC [MmRelayNode]     ← can send UP to Parent
+Parent [MmRelayNode]
+├── ChildA [MmRelayNode]
+├── ChildB [MmRelayNode]
+└── ChildC [MmRelayNode]
 ```
 
-> **Key insight:** The Hierarchy IS the wiring. If you want ChildC to send a message to Parent, just make ChildC a child of Parent in the Hierarchy — Mercury handles the rest.
+### Registering Relay Nodes (Required!)
+
+After adding MmRelayNode components, you must **register** child relay nodes with their parent's routing table. Without this step, messages will not flow between relay nodes.
+
+In your script's `Start()` method, add:
+
+```csharp
+void Start()
+{
+    var relay = GetComponent<MmRelayNode>();
+    var parentRelay = transform.parent.GetComponent<MmRelayNode>();
+    if (parentRelay != null)
+    {
+        parentRelay.MmAddToRoutingTable(relay, MmLevelFilter.Child);
+        relay.AddParent(parentRelay);
+    }
+}
+```
+
+> **Key insight:** The Hierarchy defines the routing topology — parent-child layout determines who can talk to whom. But you must **register** each relay node so Mercury knows the connection exists.
+
+> **Note:** Responders on the **same** GameObject as a relay node are registered automatically. This manual step is only needed for relay-to-relay connections across different GameObjects.
 
 ---
 

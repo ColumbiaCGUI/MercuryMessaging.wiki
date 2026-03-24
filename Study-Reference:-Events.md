@@ -2,55 +2,116 @@
 
 ## Setup
 
-Scripts extend **MonoBehaviour**. Communication requires explicit **references** between components, wired in the Inspector.
+Scripts extend **MonoBehaviour**. Find components dynamically in `Start()` using `GetComponentsInChildren` and `GetComponentInParent`, then cache the results in private fields.
 
 ---
 
-## Declaring References
+## Finding Components Dynamically
 
 ```csharp
-[SerializeField] private TargetType fieldName;
+// All components of type T on children (and their children)
+T[] items = GetComponentsInChildren<T>();
+
+// Same, but searched from parent's subtree (for siblings)
+T[] items = transform.parent.GetComponentsInChildren<T>();
+
+// First component of type T on any ancestor (parent, grandparent, ...)
+T target = GetComponentInParent<T>();
 ```
 
-### Examples
+### Typical Start() Pattern
 
 ```csharp
-[SerializeField] private StatusDisplay display;
-[SerializeField] private Transform targetTransform;
-[SerializeField] private Renderer indicatorRenderer;
-[SerializeField] private CentralDashboard dashboard;
+private SensorNode_Events[] sensors;
+private CentralDashboard_Events dashboard;
+
+void Start()
+{
+    sensors   = GetComponentsInChildren<SensorNode_Events>();
+    dashboard = GetComponentInParent<CentralDashboard_Events>();
+}
 ```
 
-> `[SerializeField]` makes the field visible in the Inspector. `private` keeps it hidden from other scripts.
+> Cache in `Start()`. Never call `GetComponentsInChildren` in `Update()` — it's slow.
 
 ---
 
-## Inspector Wiring
+## C# Event Subscription
 
-1. Select the GameObject with your script
-2. Find the script component in the Inspector
-3. Drag the target GameObject from the Hierarchy into the empty slot
-4. Unity auto-finds the matching component type
+Infrastructure scripts declare events like:
+```csharp
+public event System.Action<string> OnSensorMessage;
+```
 
-**Each reference must be dragged individually.** If you have 4 fields, you make 4 drag-and-drop assignments.
-
----
-
-## Calling Methods
+Subscribe your handler with `+=`:
 
 ```csharp
-// Simple method call
-display.ShowMessage("Alert!");
+void Start()
+{
+    foreach (var sensor in sensors)
+        sensor.OnSensorMessage += HandleSensorMessage;
+}
 
-// Null-safe call (recommended)
-if (display != null)
-    display.ShowMessage("Alert!");
+private void HandleSensorMessage(string message)
+{
+    if (dashboard != null)
+        dashboard.AddAlert("[HVAC] " + message);
+}
+```
 
-// Multiple targets — call each one
-if (display1 != null) display1.ShowMessage(msg);
-if (display2 != null) display2.ShowMessage(msg);
-if (display3 != null) display3.ShowMessage(msg);
-if (display4 != null) display4.ShowMessage(msg);
+---
+
+## UnityEvent Subscription
+
+Infrastructure scripts may declare UnityEvents like:
+```csharp
+public UnityEvent<string> OnDiagnosticBroadcast;
+```
+
+Subscribe with `AddListener`:
+
+```csharp
+void Start()
+{
+    var broadcaster = GetComponentInParent<DiagnosticBroadcaster>();
+    if (broadcaster != null)
+        broadcaster.OnDiagnosticBroadcast.AddListener(OnDiagnosticCheck);
+}
+
+private void OnDiagnosticCheck(string command)
+{
+    foreach (var sensor in sensors)
+        if (sensor != null) sensor.HandleDiagnostic(command);
+}
+```
+
+---
+
+## Calling Methods Directly
+
+```csharp
+// Single target — null-safe
+if (dashboard != null)
+    dashboard.AddAlert("Alert message");
+
+// Multiple targets — loop through array
+foreach (var sensor in sensors)
+{
+    if (sensor != null)
+        sensor.HandleDiagnostic(command);
+}
+
+// Spatial filter — only targets within range
+foreach (var station in stations)
+{
+    if (station == null) continue;
+    float dist = Vector3.Distance(transform.position, station.transform.position);
+    if (dist <= 10f)
+    {
+        station.ActivateAlarm("ALARM");
+        station.OnAcknowledge += HandleStationAck;
+    }
+}
 ```
 
 ---
@@ -63,114 +124,115 @@ float dist = Vector3.Distance(
     target.transform.position  // target's world position
 );
 
-if (dist <= 1f)
-    // very close
-else if (dist <= 2f)
-    // nearby
-else
-    // far away
+if (dist <= 1f)        // very close
+else if (dist <= 2f)   // nearby
+else                   // far away
 ```
 
-> `Vector3.Distance` returns distance in **meters** (world-space units).
+> `Vector3.Distance` returns distance in **meters** (world-space units). Use `transform.position`, not `transform.localPosition`.
 
 ---
 
-## UnityEvent Pattern
+## C# Event vs UnityEvent
 
-For Inspector-configurable callbacks:
+| | C# event (`event Action<T>`) | UnityEvent (`UnityEvent<T>`) |
+|---|---|---|
+| Subscribe | `source.OnX += Handler;` | `source.OnX.AddListener(Handler);` |
+| Unsubscribe | `source.OnX -= Handler;` | `source.OnX.RemoveListener(Handler);` |
 
-### Declaration
-
-```csharp
-using UnityEngine.Events;
-
-public class AlertSource : MonoBehaviour
-{
-    public UnityEvent<string, int> OnAlertGenerated;
-
-    void RaiseAlert()
-    {
-        OnAlertGenerated?.Invoke("Temperature high", 3);
-    }
-}
-```
-
-### Wiring
-
-1. In Inspector, find the UnityEvent field
-2. Click **+** to add a listener
-3. Drag the target GameObject into the object slot
-4. Select the target component and method from the dropdown
+Check the infrastructure script's field declaration to see which type it is.
 
 ---
 
-## Multiple Sources to One Target
+## Common Task Patterns
 
-When 4 subsystems all report to 1 dashboard:
+### Pattern: Fan-out to children (T1, T3)
 
 ```csharp
-// On EACH of the 4 source objects:
-public class SubsystemReporter : MonoBehaviour
+private IndicatorType[] items;
+
+void Start()
 {
-    [SerializeField] private CentralDashboard dashboard;
-
-    public void Report(string message)
-    {
-        if (dashboard != null)
-            dashboard.AddAlert(message);
-    }
+    items = transform.parent.GetComponentsInChildren<IndicatorType>();
 }
-```
 
-All 4 drag the **same** dashboard into their `dashboard` slot.
-
----
-
-## Common Patterns
-
-### One-to-Many (1 sender → N receivers)
-
-```csharp
-// Declare N references
-[SerializeField] private Receiver recv1;
-[SerializeField] private Receiver recv2;
-[SerializeField] private Receiver recv3;
-
-// Call each one
-void SendToAll(string msg)
-{
-    if (recv1 != null) recv1.HandleMessage(msg);
-    if (recv2 != null) recv2.HandleMessage(msg);
-    if (recv3 != null) recv3.HandleMessage(msg);
-}
-```
-
-### Many-to-One (N senders → 1 receiver)
-
-```csharp
-// Each sender holds a reference to the SAME target
-[SerializeField] private Dashboard dashboard;
-
-void SendAlert(string msg)
-{
-    if (dashboard != null) dashboard.AddAlert(msg);
-}
-```
-
-### Proximity Check in Update
-
-```csharp
 void Update()
 {
-    float dist = Vector3.Distance(
-        workerTransform.position,
-        indicator.transform.position
-    );
+    foreach (var item in items)
+    {
+        float dist = Vector3.Distance(workerTransform.position, item.transform.position);
+        if (dist <= threshold)
+            item.HandleAlert("danger");
+        else
+            item.HandleAlert("clear");
+    }
+}
+```
 
-    if (dist <= threshold)
-        indicator.Activate();
-    else
-        indicator.Deactivate();
+### Pattern: Report up, listen down (T2)
+
+```csharp
+private SensorNode_Events[] sensors;
+private CentralDashboard_Events dashboard;
+
+void Start()
+{
+    sensors   = GetComponentsInChildren<SensorNode_Events>();
+    dashboard = GetComponentInParent<CentralDashboard_Events>();
+
+    // Listen to child events
+    foreach (var sensor in sensors)
+        sensor.OnSensorMessage += HandleSensorMessage;
+
+    // Listen to parent events
+    var broadcaster = GetComponentInParent<DiagnosticBroadcaster>();
+    if (broadcaster != null)
+        broadcaster.OnDiagnosticBroadcast.AddListener(OnDiagnosticCheck);
+}
+
+private void HandleSensorMessage(string message)
+{
+    if (dashboard != null) dashboard.AddAlert("[Name] " + message);
+}
+
+private void OnDiagnosticCheck(string command)
+{
+    foreach (var sensor in sensors)
+        if (sensor != null) sensor.HandleDiagnostic(command);
+    if (dashboard != null) dashboard.AddAlert("[Name] OK");
+}
+```
+
+### Pattern: Multi-mechanism (T3)
+
+```csharp
+void Start()
+{
+    stations  = transform.parent.GetComponentsInChildren<AlarmStation_Events>();
+    lights    = transform.parent.GetComponentsInChildren<WarningLight_Events>();
+    dashboard = GetComponentInParent<CentralDashboard_Events>();
+}
+
+public void TriggerEmergency()
+{
+    foreach (var s in stations)
+    {
+        if (s == null) continue;
+        if (Vector3.Distance(transform.position, s.transform.position) <= 10f)
+        {
+            s.ActivateAlarm("ALARM");
+            s.OnAcknowledge += HandleStationAck;
+        }
+    }
+    foreach (var l in lights)
+        if (l != null) l.Flash("FLASH");
+    if (dashboard != null)
+        dashboard.AddAlert("EMERGENCY at " + transform.position);
+}
+
+private void HandleStationAck(string ack)
+{
+    if (dashboard != null) dashboard.AddAlert(ack);
 }
 ```
 
@@ -178,12 +240,14 @@ void Update()
 
 ## Pitfall Warnings
 
-1. **Null references** — If a `[SerializeField]` slot is empty in the Inspector, the field is `null` at runtime. You'll get `NullReferenceException`. Always check Inspector slots.
+1. **Empty array from GetComponentsInChildren** — if components live under a sibling, search from `transform.parent` instead of `this`.
 
-2. **Forgetting `[SerializeField]`** — Without it, private fields don't appear in the Inspector and can't be assigned. The code compiles fine but the reference stays null.
+2. **Forgot to subscribe** — finding a component and caching it is not enough; you must also call `+=` or `AddListener` to receive its events.
 
-3. **Code compiles but nothing happens** — Most likely an unwired reference. Check every `[SerializeField]` slot in the Inspector.
+3. **GetComponentsInChildren in Update** — call once in `Start()` and cache. Searching every frame causes performance issues.
 
-4. **Wrong component type** — If you drag a GameObject that doesn't have the expected component, the slot stays empty with no error. Verify the target has the correct script attached.
+4. **Wrong syntax for event type** — C# events use `+=`; UnityEvents use `.AddListener()`. Mixing them causes a compile error.
 
-5. **Adding references after writing code** — When you add a new `[SerializeField]` to an existing script, you must go back to the Inspector and drag the reference. Code compilation does NOT wire references.
+5. **Null from GetComponentInParent** — if the parent doesn't have the expected component, you get `null`. Always null-check before calling methods on the result.
+
+6. **Handler signature mismatch** — your handler must accept the same parameter type(s) as the event declaration (`Action<string>` → `void Handler(string x)`).

@@ -4,46 +4,53 @@ This tutorial teaches the Mercury messaging concepts needed for the study tasks.
 
 ---
 
-## 1. Adding MmRelayNode and Registering Routing
+## 1. Adding MmRelayNode and Wiring Routing Tables
 
-Mercury routes messages through its own **routing table**. The routing table typically mirrors Unity's Transform hierarchy, but connections must be **explicitly registered**. Every GameObject that sends or receives messages needs an **MmRelayNode** component.
+Every GameObject that sends or receives messages needs an **MmRelayNode** component.
 
-**Steps to add MmRelayNode:**
+**Steps:**
 1. Select a GameObject in the Hierarchy panel
 2. In the Inspector, click **Add Component**
 3. Search for **MmRelayNode** and add it
 
-The parent-child relationships in the Hierarchy panel define the message routing topology:
+> **Critical:** The Transform hierarchy does NOT automatically create message routing. Mercury uses **explicit routing tables** that are separate from Unity's parent-child hierarchy. You must wire routing tables so nodes know about each other.
 
-```
-Parent [MmRelayNode]
-├── ChildA [MmRelayNode]
-├── ChildB [MmRelayNode]
-└── ChildC [MmRelayNode]
-```
+### Wiring Routing Tables
 
-### Registering Relay Nodes (Required!)
+There are two ways to connect relay nodes. **You will use one of these in every task.**
 
-After adding MmRelayNode components, you must **register** child relay nodes with their parent's routing table. Without this step, messages will not flow between relay nodes.
+#### Approach A: Inspector Wiring
 
-In your script's `Start()` method, add:
+1. Select the **parent** GameObject in the Hierarchy
+2. In the Inspector, find the **MmRelayNode** component and its **Routing Table** section
+3. Click **+** to add an entry
+4. Drag a **child MmRelayNode** GameObject into the slot
+5. Set the **Level Filter** to `Child`
+
+Repeat for each child you want to connect.
+
+#### Approach B: Code Wiring
 
 ```csharp
-void Start()
-{
-    var relay = GetComponent<MmRelayNode>();
-    var parentRelay = transform.parent.GetComponent<MmRelayNode>();
-    if (parentRelay != null)
-    {
-        parentRelay.MmAddToRoutingTable(relay, MmLevelFilter.Child);
-        relay.AddParent(parentRelay);
-    }
-}
+// In Start() or setup code:
+MmRelayNode parentRelay = parentObj.GetComponent<MmRelayNode>();
+MmRelayNode childRelay = childObj.GetComponent<MmRelayNode>();
+
+// BOTH directions must be registered:
+parentRelay.MmAddToRoutingTable(childRelay, MmLevelFilter.Child);
+childRelay.AddParent(parentRelay);
 ```
 
-> **Key insight:** The routing table defines the routing topology — parent-child layout determines who can talk to whom. But you must **register** each relay node so Mercury knows the connection exists.
+> **Both directions are required.** The parent must know about the child (`MmAddToRoutingTable`) AND the child must know about the parent (`AddParent`). Missing either direction means messages cannot flow that way.
 
-> **Note:** Responders on the **same** GameObject as a relay node are registered automatically. This manual step is only needed for relay-to-relay connections across different GameObjects.
+Once routing tables are wired, the message flow looks like this:
+
+```
+Parent [MmRelayNode]         ← can send DOWN to children
+├── ChildA [MmRelayNode]     ← receives messages from Parent
+├── ChildB [MmRelayNode]     ← receives messages from Parent
+└── ChildC [MmRelayNode]     ← can send UP to Parent
+```
 
 ---
 
@@ -228,6 +235,21 @@ protected override void ReceivedMessage(MmMessageFloat msg) { }
 
 Using the wrong direction means no object receives the message.
 
+### Pitfall 6: Forgetting to wire routing tables
+The Transform hierarchy alone does **not** create message routing. If messages are not arriving, the most common cause is an unwired routing table. Check that:
+- The parent relay has the child in its routing table (`MmAddToRoutingTable`)
+- The child relay has the parent registered (`AddParent`)
+- For Inspector wiring: the entry exists in the MmRelayNode's Routing Table section with the correct Level Filter
+
+```csharp
+// WRONG — objects are children in the Hierarchy, but NOT in Mercury's routing table:
+// (nothing wired — BroadcastValue will reach nobody)
+
+// CORRECT — routing table wired in code:
+parentRelay.MmAddToRoutingTable(childRelay, MmLevelFilter.Child);
+childRelay.AddParent(parentRelay);
+```
+
 ---
 
 ## 7. Practice Exercise
@@ -253,7 +275,16 @@ public class PracticeReceiver : MmBaseResponder
 ```
 
 5. Add `PracticeReceiver` to **Receiver** (this auto-adds MmRelayNode)
-6. Create a new script `PracticeSender.cs`:
+6. **Wire the routing table** — this is required for messages to flow. Open `PracticeSender.cs` (step 7) and wire it in `Start()`:
+
+```csharp
+MmRelayNode senderRelay = GetComponent<MmRelayNode>();
+MmRelayNode receiverRelay = receiverObj.GetComponent<MmRelayNode>();
+senderRelay.MmAddToRoutingTable(receiverRelay, MmLevelFilter.Child);
+receiverRelay.AddParent(senderRelay);
+```
+
+7. Create a new script `PracticeSender.cs`:
 
 ```csharp
 using UnityEngine;
@@ -261,11 +292,17 @@ using MercuryMessaging;
 
 public class PracticeSender : MonoBehaviour
 {
+    public GameObject receiverObj;   // drag Receiver here in Inspector
     private MmRelayNode relay;
 
     void Start()
     {
         relay = GetComponent<MmRelayNode>();
+
+        // Wire the routing table — required for Mercury to route messages
+        MmRelayNode receiverRelay = receiverObj.GetComponent<MmRelayNode>();
+        relay.MmAddToRoutingTable(receiverRelay, MmLevelFilter.Child);
+        receiverRelay.AddParent(relay);
     }
 
     void Update()
@@ -278,10 +315,37 @@ public class PracticeSender : MonoBehaviour
 }
 ```
 
-7. Add `PracticeSender` to **Sender**
-8. Enter Play Mode and press Space — you should see "Received: Hello from Sender!" in the Console
+8. Add `PracticeSender` to **Sender** and drag **Receiver** into the `receiverObj` field in the Inspector
+9. Enter Play Mode and press Space — you should see "Received: Hello from Sender!" in the Console
 
-**If it works, you're ready for the study tasks!**
+**If it works, you're ready for the next exercise!**
+
+### Spatial Filtering Practice (2 min)
+
+Now try Mercury's spatial filtering — sending messages only to nearby objects:
+
+1. Open the **SpatialFilteringPractice** scene (provided)
+2. You'll see a **Sender** at the center and **3 Receivers** at different distances:
+   - **ReceiverClose** at (2, 0, 0) — 2 meters away
+   - **ReceiverMid** at (5, 0, 0) — 5 meters away
+   - **ReceiverFar** at (10, 0, 0) — 10 meters away
+3. The routing tables are already wired in this scene — all three Receivers are registered with Sender
+4. Open `SpatialPracticeSender.cs` — it has a `radius` field set to **4 meters**
+5. In the `Update()` method, add **one line** of Mercury code to send `"ping"` only to objects within the radius:
+
+```csharp
+relay.Send("ping").ToAll().Within(radius).Execute();
+```
+
+6. Enter Play Mode — you should see:
+   - **ReceiverClose** logs `"Received: ping"` (2m < 4m radius)
+   - **ReceiverMid** does NOT log (5m > 4m radius)
+   - **ReceiverFar** does NOT log (10m > 4m radius)
+7. Try changing `radius` to **6** in the Inspector and re-running — now ReceiverMid should also receive
+
+> **Note:** `Within()` only filters among nodes that are already in the routing table. Nodes not registered in the routing table are never reachable regardless of distance.
+
+**If both exercises work, you're ready for the study tasks!**
 
 ---
 

@@ -1,6 +1,6 @@
 # Unity Events & Direct References — Study Training Tutorial
 
-This tutorial teaches the Unity patterns needed for the study tasks: declaring references, wiring them in the Inspector, and calling methods directly. Work through each section in order.
+This tutorial teaches the Unity patterns needed for the study tasks: finding components dynamically at runtime, subscribing to C# events and UnityEvents, and calling methods directly. Work through each section in order.
 
 ---
 
@@ -13,227 +13,439 @@ In Unity, behavior is added by attaching **MonoBehaviour** scripts to GameObject
 2. In the Inspector, click **Add Component**
 3. Search for your script name and add it
 
-When a script needs to communicate with another component, it needs a **reference** to that component — you must tell it exactly which object to talk to.
+When a script needs to communicate with other components, it needs **references** to those components. In this study, you will find them at runtime using Unity's component search methods rather than wiring them individually in the Inspector.
 
 ---
 
-## 2. Declaring References with [SerializeField]
+## 2. Finding Components Dynamically
 
-To reference another component from your script, declare a `[SerializeField]` private field:
+Instead of dragging references into the Inspector one by one, you can ask Unity to find all components of a given type automatically at startup. This is the primary pattern used in the study tasks.
+
+### GetComponentsInChildren\<T\>()
+
+Finds **all** components of type `T` on this GameObject's children (and their children, recursively). Returns an array.
 
 ```csharp
-using UnityEngine;
-
-public class MyController : MonoBehaviour
+void Start()
 {
-    [SerializeField] private Light targetLight;
-    [SerializeField] private AudioSource audioSource;
+    // Find all StatusDisplay components on any child GameObject
+    StatusDisplay[] displays = GetComponentsInChildren<StatusDisplay>();
 }
 ```
 
-**Why `[SerializeField] private`?**
-- `[SerializeField]` makes the field visible in the Inspector so you can assign it
-- `private` keeps the field hidden from other scripts (good practice)
-- You could also use `public`, but `[SerializeField] private` is preferred
-
-**What types can you reference?**
-- Any `MonoBehaviour` script (your own scripts)
-- Unity built-in components (`Transform`, `Renderer`, `Light`, etc.)
-- `GameObject` itself
-
----
-
-## 3. Wiring References in the Inspector
-
-After declaring a `[SerializeField]` field, you must **assign it** in the Inspector:
-
-**Steps:**
-1. Select the GameObject that has your script
-2. In the Inspector, find your script component
-3. You'll see empty slots for each `[SerializeField]` field
-4. **Drag and drop** the target GameObject (or component) from the Hierarchy panel into the slot
-5. Unity automatically finds the correct component type on that GameObject
-
-```
-Inspector for "MyController":
-┌──────────────────────────────────────┐
-│ My Controller (Script)               │
-│                                      │
-│ Target Light:  [ PointLight     ▼ ]  │  ← drag from Hierarchy
-│ Audio Source:  [ BackgroundSFX  ▼ ]  │  ← drag from Hierarchy
-└──────────────────────────────────────┘
-```
-
-> **Critical:** If you forget to drag a reference, the field will be `null` at runtime and your code will throw a `NullReferenceException`. Always check the Inspector after writing your code.
-
----
-
-## 4. Calling Methods on Referenced Components
-
-Once a reference is wired, call methods directly:
+**Important:** Call this once in `Start()` and store the result in a private field. Do not call it every frame — it is slow.
 
 ```csharp
-public class AlertController : MonoBehaviour
+public class AlertManager : MonoBehaviour
 {
-    [SerializeField] private StatusDisplay display;
+    private StatusDisplay[] displays;
 
-    public void SendAlert(string message)
+    void Start()
     {
-        if (display != null)
-            display.ShowMessage(message);
+        // Cache the result once
+        displays = GetComponentsInChildren<StatusDisplay>();
+    }
+
+    void Update()
+    {
+        // Use the cached array — fast!
+        foreach (var d in displays)
+            d.ShowStatus("OK");
     }
 }
 ```
 
-### Calling Multiple Components
-
-When you need to communicate with multiple objects, declare one field per target:
+**Variant — search on a parent's children:**
+If your script is a child in the hierarchy and you need to find siblings, search from the parent:
 
 ```csharp
-public class BroadcastController : MonoBehaviour
-{
-    [SerializeField] private StatusDisplay display1;
-    [SerializeField] private StatusDisplay display2;
-    [SerializeField] private StatusDisplay display3;
-    [SerializeField] private StatusDisplay display4;
+displays = transform.parent.GetComponentsInChildren<StatusDisplay>();
+```
 
-    public void SendToAll(string message)
+**Variant — include inactive GameObjects:**
+```csharp
+displays = GetComponentsInChildren<StatusDisplay>(true);
+```
+
+### GetComponentInParent\<T\>()
+
+Finds the **first** component of type `T` on this GameObject or any of its ancestors (parent, grandparent, etc.). Returns the component, or `null` if none is found.
+
+```csharp
+void Start()
+{
+    // Find the dashboard script somewhere above us in the hierarchy
+    CentralDashboard dashboard = GetComponentInParent<CentralDashboard>();
+}
+```
+
+```csharp
+public class SubsystemController : MonoBehaviour
+{
+    private CentralDashboard dashboard;
+
+    void Start()
     {
-        if (display1 != null) display1.ShowMessage(message);
-        if (display2 != null) display2.ShowMessage(message);
-        if (display3 != null) display3.ShowMessage(message);
-        if (display4 != null) display4.ShowMessage(message);
+        dashboard = GetComponentInParent<CentralDashboard>();
+    }
+
+    public void ReportAlert(string message)
+    {
+        if (dashboard != null)
+            dashboard.AddAlert(message);
     }
 }
 ```
 
-Each `[SerializeField]` field must be separately dragged in the Inspector.
+### Typical Start() Setup
+
+Most study scripts follow this pattern in `Start()`:
+
+```csharp
+void Start()
+{
+    // 1. Find child components
+    sensors = GetComponentsInChildren<SensorNode>();
+
+    // 2. Find parent component
+    dashboard = GetComponentInParent<CentralDashboard>();
+}
+```
+
+> **Note on [SerializeField]:** You could also wire individual references using `[SerializeField] private SensorNode sensor1;` and dragging in the Inspector. But when you have many targets (4 sensors, 8 indicators, etc.), dynamic discovery with `GetComponentsInChildren` is more practical and scales automatically if objects are added or removed.
 
 ---
 
-## 5. Measuring Distance with Vector3.Distance
+## 3. C# Events (Action Delegates)
+
+Infrastructure scripts in the study expose **C# events** that fire when something happens. You subscribe your handler to those events in `Start()`.
+
+### What a C# event looks like (in infrastructure code)
+
+```csharp
+// This is already written in the infrastructure script — you don't write this:
+public event System.Action<string> OnSensorMessage;
+```
+
+The `event` keyword means other scripts can subscribe (`+=`) and unsubscribe (`-=`) but cannot invoke the event directly.
+
+### Subscribing to an event
+
+```csharp
+void Start()
+{
+    sensors = GetComponentsInChildren<SensorNode_Events>();
+
+    // Subscribe your handler to each sensor's event
+    foreach (var sensor in sensors)
+        sensor.OnSensorMessage += HandleSensorMessage;
+}
+```
+
+### Writing the handler
+
+The handler must match the event's signature. If the event is `Action<string>`, your handler takes one `string` parameter:
+
+```csharp
+private void HandleSensorMessage(string message)
+{
+    // This runs every time any sensor fires OnSensorMessage
+    Debug.Log("Received from sensor: " + message);
+}
+```
+
+### Complete example
+
+```csharp
+public class SubsystemController : MonoBehaviour
+{
+    private SensorNode_Events[] sensors;
+    private CentralDashboard_Events dashboard;
+
+    void Start()
+    {
+        sensors = GetComponentsInChildren<SensorNode_Events>();
+        dashboard = GetComponentInParent<CentralDashboard_Events>();
+
+        foreach (var sensor in sensors)
+            sensor.OnSensorMessage += HandleSensorMessage;
+    }
+
+    private void HandleSensorMessage(string message)
+    {
+        if (dashboard != null)
+            dashboard.AddAlert("[HVAC] " + message);
+    }
+}
+```
+
+**Sequence of events:**
+1. A sensor detects an alert and fires `OnSensorMessage`
+2. Your `HandleSensorMessage` method is called automatically
+3. You forward the message to the dashboard
+
+---
+
+## 4. UnityEvents
+
+Some infrastructure scripts use **UnityEvent** instead of a C# event. The syntax for subscribing is slightly different.
+
+### What a UnityEvent looks like (in infrastructure code)
+
+```csharp
+// Already written in the infrastructure script:
+public UnityEvent<string> OnDiagnosticBroadcast;
+```
+
+### Subscribing in code with AddListener
+
+```csharp
+void Start()
+{
+    var broadcaster = GetComponentInParent<DiagnosticBroadcaster>();
+    if (broadcaster != null)
+        broadcaster.OnDiagnosticBroadcast.AddListener(OnDiagnosticCheck);
+}
+```
+
+### Writing the handler
+
+Same idea — your method must accept the right parameter type:
+
+```csharp
+private void OnDiagnosticCheck(string command)
+{
+    Debug.Log("Diagnostic received: " + command);
+}
+```
+
+### C# event vs UnityEvent — quick comparison
+
+| | C# event (`event Action<T>`) | UnityEvent (`UnityEvent<T>`) |
+|---|---|---|
+| Subscribe in code | `source.OnX += MyHandler;` | `source.OnX.AddListener(MyHandler);` |
+| Unsubscribe | `source.OnX -= MyHandler;` | `source.OnX.RemoveListener(MyHandler);` |
+| Can wire in Inspector | No | Yes (also supports code) |
+| Invoke fires... | All subscribers | All subscribers |
+
+Both patterns appear in the study tasks. The infrastructure comments will tell you which one to use.
+
+---
+
+## 5. Calling Methods Directly
+
+Once you have a reference (from `GetComponentsInChildren`, `GetComponentInParent`, or an event handler), call methods directly on it:
+
+```csharp
+// Single target
+if (dashboard != null)
+    dashboard.AddAlert("System OK");
+
+// Multiple targets — loop through the array
+foreach (var sensor in sensors)
+{
+    if (sensor != null)
+        sensor.HandleDiagnostic("DIAGNOSTIC");
+}
+```
+
+### Null checks
+
+Always check for `null` before calling methods on a reference obtained from `GetComponent*`. If the component doesn't exist in the hierarchy, the method returns `null`:
+
+```csharp
+dashboard = GetComponentInParent<CentralDashboard_Events>();
+if (dashboard != null)
+    dashboard.AddAlert("Ready");
+```
+
+---
+
+## 6. Measuring Distance with Vector3.Distance
 
 To check how far apart two objects are, use `Vector3.Distance()`:
 
 ```csharp
 float distance = Vector3.Distance(
-    objectA.transform.position,
-    objectB.transform.position
+    transform.position,       // this object's world position
+    target.transform.position // target's world position
 );
 ```
 
-### Using Distance for Proximity Checks
+### Using distance to filter which objects to notify
 
 ```csharp
-public class ProximityChecker : MonoBehaviour
+void Update()
 {
-    [SerializeField] private Transform target;
-    [SerializeField] private Renderer indicator;
-
-    void Update()
+    foreach (var indicator in indicators)
     {
         float dist = Vector3.Distance(
-            transform.position,
-            target.position
+            workerTransform.position,
+            indicator.transform.position
         );
 
-        if (dist <= 1f)
-            indicator.material.color = Color.red;      // very close
-        else if (dist <= 2f)
-            indicator.material.color = Color.yellow;   // nearby
-        else
-            indicator.material.color = Color.green;    // far away
+        if (dist <= 1f)        indicator.HandleAlert("danger");
+        else if (dist <= 2f)   indicator.HandleAlert("warning");
+        else if (dist <= 3.5f) indicator.HandleAlert("caution");
+        else                   indicator.HandleAlert("clear");
     }
 }
 ```
 
-> **Note:** `Vector3.Distance` uses world-space positions. Make sure you're comparing `transform.position` (world), not `transform.localPosition` (relative to parent).
+> **Note:** `Vector3.Distance` uses world-space positions. Use `transform.position` (world), not `transform.localPosition` (relative to parent).
 
 ---
 
-## 6. Common Pitfalls
+## 7. Common Pitfalls
 
-### Pitfall 1: Null reference from unwired field
-```
-NullReferenceException: Object reference not set to an instance of an object
-```
-**Cause:** You declared `[SerializeField]` but forgot to drag a reference in the Inspector.
-**Fix:** Select the GameObject, find the empty slot in the Inspector, drag the target into it.
+### Pitfall 1: Forgetting to subscribe to events
 
-### Pitfall 2: Forgetting [SerializeField]
+If you find the component but don't subscribe, your handler is never called:
+
 ```csharp
-// WRONG — field won't appear in Inspector:
-private Light targetLight;
+// WRONG — found sensors but never subscribed:
+void Start()
+{
+    sensors = GetComponentsInChildren<SensorNode_Events>();
+    // missing: foreach (var s in sensors) s.OnSensorMessage += HandleSensorMessage;
+}
 
-// CORRECT — field appears in Inspector:
-[SerializeField] private Light targetLight;
+// CORRECT:
+void Start()
+{
+    sensors = GetComponentsInChildren<SensorNode_Events>();
+    foreach (var s in sensors)
+        s.OnSensorMessage += HandleSensorMessage;
+}
 ```
-Without `[SerializeField]`, private fields are invisible in the Inspector and you can't assign them.
 
-### Pitfall 3: Code compiles but nothing happens
-If your code compiles but nothing happens at runtime, check:
-1. Is the reference wired in the Inspector? (not null)
-2. Is the target GameObject active in the scene?
-3. Is the script component enabled? (checkbox checked)
+### Pitfall 2: GetComponentsInChildren returns empty array
 
-### Pitfall 4: Wrong component type in the slot
-If you drag a GameObject into a field that expects a specific component type (e.g., `StatusDisplay`), Unity automatically finds that component on the GameObject. If the component doesn't exist, the slot stays empty — no error message.
+`GetComponentsInChildren<T>()` searches the children of the GameObject this script is on. If the target components live under a *sibling* or *parent* rather than a child, the result is empty. Fix: search from the parent.
 
-### Pitfall 5: Multiple sources referencing one target
-When 4 objects all need to send data to 1 dashboard, each of the 4 objects needs its own `[SerializeField]` reference pointing to the SAME dashboard:
 ```csharp
-// On each of the 4 source objects:
-[SerializeField] private CentralDashboard dashboard;
-// All 4 drag the SAME dashboard GameObject into this slot
+// If your script is at the same level as the indicators, go up first:
+indicators = transform.parent.GetComponentsInChildren<SafetyZoneIndicator_Events>();
 ```
+
+### Pitfall 3: Calling GetComponentsInChildren every frame
+
+This is a relatively expensive search. Call it once in `Start()` and cache the result:
+
+```csharp
+// WRONG — searches every frame:
+void Update()
+{
+    var displays = GetComponentsInChildren<StatusDisplay>();
+    // ...
+}
+
+// CORRECT — search once, cache it:
+private StatusDisplay[] displays;
+void Start()  { displays = GetComponentsInChildren<StatusDisplay>(); }
+void Update() { /* use displays[] */ }
+```
+
+### Pitfall 4: GetComponentInParent returns null
+
+If `GetComponentInParent<T>()` returns `null`, the component of that type does not exist on this GameObject or any of its ancestors. Check the scene hierarchy to confirm the parent has the expected script attached.
+
+### Pitfall 5: Confusing C# event syntax with UnityEvent syntax
+
+```csharp
+// C# event — use +=
+source.OnSensorMessage += HandleSensorMessage;
+
+// UnityEvent — use .AddListener()
+broadcaster.OnDiagnosticBroadcast.AddListener(OnDiagnosticCheck);
+```
+
+Using `+=` on a UnityEvent (or `AddListener` on a C# event) causes a compile error. Check the infrastructure script to see which type the field is declared as.
+
+### Pitfall 6: Handler signature mismatch
+
+Your handler method must accept the same parameter types as the event. If the event is `Action<string>`, your handler must be `void MyHandler(string x)` — not `void MyHandler()` or `void MyHandler(int x)`.
 
 ---
 
-## 7. Practice Exercise
+## 8. Practice Exercise
 
-Try this before starting the study tasks:
+Try this before starting the study tasks.
 
-1. Create two GameObjects: **Sender** and **Receiver**
-2. Create a script `PracticeDisplay.cs` and add it to **Receiver**:
+### Part A: Dynamic Discovery (3 min)
+
+1. Open the **DynamicDiscoveryPractice** scene (provided)
+2. You'll see a **Controller** GameObject with children **Display1**, **Display2**, **Display3** — each has a `PracticeDisplay` component
+3. Open `PracticeController.cs` on the **Controller** GameObject. It has an empty `Start()` and an empty `SendToAll()` method
+4. In `Start()`, find all `PracticeDisplay` components using `GetComponentsInChildren`:
 
 ```csharp
-using UnityEngine;
+private PracticeDisplay[] displays;
 
-public class PracticeDisplay : MonoBehaviour
+void Start()
 {
-    public void ShowMessage(string text)
-    {
-        Debug.Log("Display received: " + text);
-    }
+    displays = GetComponentsInChildren<PracticeDisplay>();
+    Debug.Log("Found " + displays.Length + " displays");
 }
 ```
 
-3. Create a script `PracticeTrigger.cs` and add it to **Sender**:
+5. In `SendToAll()`, loop through and call `d.ShowMessage("Hello!")` on each
+6. Enter Play Mode — press **Space** to call `SendToAll()`. You should see "Hello!" logged three times.
+
+### Part B: Event Subscription (3 min)
+
+1. The scene also has a **Sensor** GameObject (child of Controller) with a `PracticeSensor` component that exposes:
+   ```csharp
+   public event System.Action<string> OnAlert;
+   ```
+2. In `PracticeController.cs`, find the sensor in `Start()` and subscribe to its event:
 
 ```csharp
-using UnityEngine;
-
-public class PracticeTrigger : MonoBehaviour
+void Start()
 {
-    [SerializeField] private PracticeDisplay display;
+    displays = GetComponentsInChildren<PracticeDisplay>();
 
-    void Update()
-    {
-        if (Input.GetKeyDown(KeyCode.Space))
-        {
-            if (display != null)
-                display.ShowMessage("Hello from Sender!");
-        }
-    }
+    var sensor = GetComponentInChildren<PracticeSensor>();
+    if (sensor != null)
+        sensor.OnAlert += HandleAlert;
+}
+
+private void HandleAlert(string message)
+{
+    Debug.Log("Alert received: " + message);
 }
 ```
 
-4. Select **Sender** in the Hierarchy
-5. In the Inspector, find the **Practice Trigger** component
-6. Drag **Receiver** from the Hierarchy into the "Display" slot
-7. Enter Play Mode and press Space — you should see "Display received: Hello from Sender!" in the Console
+3. Enter Play Mode — the sensor fires `OnAlert` every 2 seconds. You should see "Alert received: ..." in the Console.
 
-**If it works, you're ready for the study tasks!**
+### Part C: Proximity Filtering (2 min)
+
+Now try distance-based filtering:
+
+1. Open the **ProximityFilteringPractice** scene (provided)
+2. You'll see a **Sender** at the center and **3 Receivers** at different distances
+3. Open `ProximityPracticeSender.cs` — it has a `receivers` array (already populated by `GetComponentsInChildren` in `Start()`) and a `radius` field set to **4 meters**
+4. In `Update()`, write a `foreach` loop that calls `receiver.OnPing("ping")` only for receivers within range:
+
+```csharp
+foreach (var receiver in receivers)
+{
+    float dist = Vector3.Distance(
+        transform.position,
+        receiver.transform.position
+    );
+    if (dist <= radius)
+        receiver.OnPing("ping");
+}
+```
+
+5. Enter Play Mode:
+   - **ReceiverClose** (2m) logs `"Received: ping"`
+   - **ReceiverMid** (5m) does NOT log (outside 4m radius)
+   - **ReceiverFar** (10m) does NOT log
+6. Try changing `radius` to **6** in the Inspector — now ReceiverMid should also receive
+
+**If all three parts work, you're ready for the study tasks!**
 
 ---
 
@@ -241,9 +453,13 @@ public class PracticeTrigger : MonoBehaviour
 
 | Concept | Example |
 |---------|---------|
-| Declare a reference | `[SerializeField] private MyComponent target;` |
-| Wire in Inspector | Drag target GameObject into the slot |
-| Call a method | `target.DoSomething(value);` |
+| Find all children of type T | `T[] items = GetComponentsInChildren<T>();` |
+| Find from parent's subtree | `T[] items = transform.parent.GetComponentsInChildren<T>();` |
+| Find parent of type T | `T target = GetComponentInParent<T>();` |
+| Subscribe to C# event | `source.OnX += MyHandler;` |
+| Subscribe to UnityEvent | `source.OnX.AddListener(MyHandler);` |
+| Call a method on a reference | `target.DoSomething(value);` |
 | Null safety | `if (target != null) target.DoSomething(value);` |
-| Check distance | `Vector3.Distance(transform.position, target.position)` |
-| Multiple targets | One `[SerializeField]` per target, each dragged separately |
+| Loop and call each | `foreach (var item in items) item.DoSomething(value);` |
+| Check distance | `float d = Vector3.Distance(a.position, b.position);` |
+| Cache in Start, use in Update | Declare field, assign in `Start()`, read in `Update()` |

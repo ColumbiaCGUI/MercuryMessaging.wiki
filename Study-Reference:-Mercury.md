@@ -2,13 +2,20 @@
 
 ## Setup
 
-Every messaging node needs an **MmRelayNode** component. Responders extend **MmBaseResponder** (auto-adds MmRelayNode). Mercury uses its own **routing table** for message routing. Connections are registered via `MmAddToRoutingTable()` + `AddParent()`.
+Every messaging node needs an **MmRelayNode** component. Responders extend **MmBaseResponder** (auto-adds MmRelayNode).
 
-### Routing Table Registration (Required)
+> **Routing tables are explicit** — the Unity Hierarchy does NOT automatically wire message routing. Nodes must be registered with each other before messages can flow.
 
-Child relay nodes must be registered with their parent's routing table:
+### Routing Setup
 
-Without this, messages will not flow between relay nodes.
+**Inspector:** Select parent → MmRelayNode Inspector → Routing Table → click **+** → drag child relay → set Level Filter to `Child`.
+
+**Code:**
+```csharp
+// Both directions required:
+parentRelay.MmAddToRoutingTable(childRelay, MmLevelFilter.Child);
+childRelay.AddParent(parentRelay);
+```
 
 ---
 
@@ -121,12 +128,14 @@ public class MyResponder : MmBaseResponder
 
 ## Pitfall Warnings
 
-1. **Concrete types only** — Use `MmMessageFloat`, NOT `MmMessage<float>`. Generics don't exist.
+1. **Wire routing tables** — The Transform hierarchy does NOT create routing. Call `MmAddToRoutingTable` + `AddParent` (or use the Inspector) or messages will never arrive.
 
-2. **Lowercase `.value`** — Always `msg.value`, never `msg.Value`.
+2. **Concrete types only** — Use `MmMessageFloat`, NOT `MmMessage<float>`. Generics don't exist.
 
-3. **`Within()` measures from relay node** — Distance is calculated from the relay node calling `.Send()`, not from any other object.
+3. **Lowercase `.value`** — Always `msg.value`, never `msg.Value`.
 
-4. **Direction matters** — `BroadcastValue` = DOWN, `NotifyValue` = UP. Wrong direction = message goes nowhere.
+4. **`Within()` measures from relay node** — Distance is calculated from the relay node calling `.Send()`, not from any other object. Also, `Within()` only filters nodes already in the routing table.
 
-5. **`protected override` required** — ReceivedMessage handlers must be `protected override void ReceivedMessage(MmMessageXxx msg)`. Missing `override` means the handler is never called.
+5. **Direction matters** — `BroadcastValue` = DOWN, `NotifyValue` = UP. Wrong direction = message goes nowhere.
+
+6. **`protected override` required** — ReceivedMessage handlers must be `protected override void ReceivedMessage(MmMessageXxx msg)`. Missing `override` means the handler is never called.

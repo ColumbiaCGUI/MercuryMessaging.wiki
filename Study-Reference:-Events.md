@@ -2,7 +2,23 @@
 
 ## Setup
 
-Scripts extend **MonoBehaviour**. Find components dynamically in `Start()` using `GetComponentsInChildren` and `GetComponentInParent`, then cache the results in private fields.
+Scripts extend **MonoBehaviour**. Find components in `Start()` and cache the results in private fields.
+
+**Two approaches for finding components:**
+
+**Option 1 — Code (dynamic discovery, recommended for multiple targets):**
+```csharp
+T[] items = GetComponentsInChildren<T>();           // find all children
+T target = GetComponentInParent<T>();               // find parent
+```
+
+**Option 2 — Inspector (SerializeField, works for any count):**
+```csharp
+[SerializeField] private T target;                  // drag in Inspector
+[SerializeField] private T[] targets;               // drag multiple in Inspector
+```
+
+> Both are equivalent. Dynamic discovery scales automatically if objects are added or removed. SerializeField requires dragging each reference manually. Use whichever is fastest for you.
 
 ---
 
@@ -22,13 +38,13 @@ T target = GetComponentInParent<T>();
 ### Typical Start() Pattern
 
 ```csharp
-private SensorNode_Events[] sensors;
-private CentralDashboard_Events dashboard;
+private ChildComponent[] children;
+private ParentController parent;
 
 void Start()
 {
-    sensors   = GetComponentsInChildren<SensorNode_Events>();
-    dashboard = GetComponentInParent<CentralDashboard_Events>();
+    children = GetComponentsInChildren<ChildComponent>();
+    parent   = GetComponentInParent<ParentController>();
 }
 ```
 
@@ -40,7 +56,7 @@ void Start()
 
 Infrastructure scripts declare events like:
 ```csharp
-public event System.Action<string> OnSensorMessage;
+public event System.Action<string> OnChildEvent;
 ```
 
 Subscribe your handler with `+=`:
@@ -48,14 +64,14 @@ Subscribe your handler with `+=`:
 ```csharp
 void Start()
 {
-    foreach (var sensor in sensors)
-        sensor.OnSensorMessage += HandleSensorMessage;
+    foreach (var child in children)
+        child.OnChildEvent += HandleChildEvent;
 }
 
-private void HandleSensorMessage(string message)
+private void HandleChildEvent(string message)
 {
-    if (dashboard != null)
-        dashboard.AddAlert("[HVAC] " + message);
+    if (parent != null)
+        parent.LogMessage("[prefix] " + message);
 }
 ```
 
@@ -65,7 +81,7 @@ private void HandleSensorMessage(string message)
 
 Infrastructure scripts may declare UnityEvents like:
 ```csharp
-public UnityEvent<string> OnDiagnosticBroadcast;
+public UnityEvent<string> OnParentBroadcast;
 ```
 
 Subscribe with `AddListener`:
@@ -73,15 +89,15 @@ Subscribe with `AddListener`:
 ```csharp
 void Start()
 {
-    var broadcaster = GetComponentInParent<DiagnosticBroadcaster>();
-    if (broadcaster != null)
-        broadcaster.OnDiagnosticBroadcast.AddListener(OnDiagnosticCheck);
+    var source = GetComponentInParent<EventSource>();
+    if (source != null)
+        source.OnParentBroadcast.AddListener(OnParentCommand);
 }
 
-private void OnDiagnosticCheck(string command)
+private void OnParentCommand(string command)
 {
-    foreach (var sensor in sensors)
-        if (sensor != null) sensor.HandleDiagnostic(command);
+    foreach (var child in children)
+        if (child != null) child.HandleCommand(command);
 }
 ```
 
@@ -91,25 +107,25 @@ private void OnDiagnosticCheck(string command)
 
 ```csharp
 // Single target — null-safe
-if (dashboard != null)
-    dashboard.AddAlert("Alert message");
+if (parent != null)
+    parent.LogMessage("Alert message");
 
 // Multiple targets — loop through array
-foreach (var sensor in sensors)
+foreach (var child in children)
 {
-    if (sensor != null)
-        sensor.HandleDiagnostic(command);
+    if (child != null)
+        child.DoAction(command);
 }
 
 // Spatial filter — only targets within range
-foreach (var station in stations)
+foreach (var target in targets)
 {
-    if (station == null) continue;
-    float dist = Vector3.Distance(transform.position, station.transform.position);
-    if (dist <= 10f)
+    if (target == null) continue;
+    float dist = Vector3.Distance(transform.position, target.transform.position);
+    if (dist <= range)
     {
-        station.ActivateAlarm("ALARM");
-        station.OnAcknowledge += HandleStationAck;
+        target.DoAction("signal");
+        target.OnActionDone += HandleResult;
     }
 }
 ```
@@ -124,12 +140,11 @@ float dist = Vector3.Distance(
     target.transform.position  // target's world position
 );
 
-if (dist <= 1f)        // very close
-else if (dist <= 2f)   // nearby
-else                   // far away
+if (dist <= range)
+    target.DoAction("signal");
 ```
 
-> `Vector3.Distance` returns distance in **meters** (world-space units). Use `transform.position`, not `transform.localPosition`.
+> `Vector3.Distance` returns distance in **meters** (world-space units). Use `transform.position`, not `transform.localPosition`. Use `if/else if` chains when you need multiple distance thresholds.
 
 ---
 
@@ -141,100 +156,6 @@ else                   // far away
 | Unsubscribe | `source.OnX -= Handler;` | `source.OnX.RemoveListener(Handler);` |
 
 Check the infrastructure script's field declaration to see which type it is.
-
----
-
-## Common Task Patterns
-
-### Pattern: Fan-out to children (T1, T3)
-
-```csharp
-private IndicatorType[] items;
-
-void Start()
-{
-    items = transform.parent.GetComponentsInChildren<IndicatorType>();
-}
-
-void Update()
-{
-    foreach (var item in items)
-    {
-        float dist = Vector3.Distance(workerTransform.position, item.transform.position);
-        if (dist <= threshold)
-            item.HandleAlert("danger");
-        else
-            item.HandleAlert("clear");
-    }
-}
-```
-
-### Pattern: Report up, listen down (T2)
-
-```csharp
-private SensorNode_Events[] sensors;
-private CentralDashboard_Events dashboard;
-
-void Start()
-{
-    sensors   = GetComponentsInChildren<SensorNode_Events>();
-    dashboard = GetComponentInParent<CentralDashboard_Events>();
-
-    // Listen to child events
-    foreach (var sensor in sensors)
-        sensor.OnSensorMessage += HandleSensorMessage;
-
-    // Listen to parent events
-    var broadcaster = GetComponentInParent<DiagnosticBroadcaster>();
-    if (broadcaster != null)
-        broadcaster.OnDiagnosticBroadcast.AddListener(OnDiagnosticCheck);
-}
-
-private void HandleSensorMessage(string message)
-{
-    if (dashboard != null) dashboard.AddAlert("[Name] " + message);
-}
-
-private void OnDiagnosticCheck(string command)
-{
-    foreach (var sensor in sensors)
-        if (sensor != null) sensor.HandleDiagnostic(command);
-    if (dashboard != null) dashboard.AddAlert("[Name] OK");
-}
-```
-
-### Pattern: Multi-mechanism (T3)
-
-```csharp
-void Start()
-{
-    stations  = transform.parent.GetComponentsInChildren<AlarmStation_Events>();
-    lights    = transform.parent.GetComponentsInChildren<WarningLight_Events>();
-    dashboard = GetComponentInParent<CentralDashboard_Events>();
-}
-
-public void TriggerEmergency()
-{
-    foreach (var s in stations)
-    {
-        if (s == null) continue;
-        if (Vector3.Distance(transform.position, s.transform.position) <= 10f)
-        {
-            s.ActivateAlarm("ALARM");
-            s.OnAcknowledge += HandleStationAck;
-        }
-    }
-    foreach (var l in lights)
-        if (l != null) l.Flash("FLASH");
-    if (dashboard != null)
-        dashboard.AddAlert("EMERGENCY at " + transform.position);
-}
-
-private void HandleStationAck(string ack)
-{
-    if (dashboard != null) dashboard.AddAlert(ack);
-}
-```
 
 ---
 

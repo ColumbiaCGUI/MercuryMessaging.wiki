@@ -6,16 +6,38 @@ Every messaging node needs an **MmRelayNode** component. Responders extend **MmB
 
 > **Routing tables are explicit** — the Unity Hierarchy does NOT automatically wire message routing. Nodes must be registered with each other before messages can flow.
 
-### Routing Setup
+### Routing Setup (Three Options)
 
-**Inspector:** Select parent → MmRelayNode Inspector → Routing Table → click **+** → drag child relay → set Level Filter to `Child`.
+**Option 1 — Inspector:** Select parent → MmRelayNode Inspector → Routing Table → click **+** → drag child relay → set Level Filter to `Child`. Repeat for each child.
 
-**Code:**
+**Option 2 — Code (individual):**
 ```csharp
 // Both directions required:
 parentRelay.MmAddToRoutingTable(childRelay, MmLevelFilter.Child);
 childRelay.AddParent(parentRelay);
 ```
+
+**Option 3 — Code (bulk with GetComponentsInChildren):**
+```csharp
+// Wire all sibling relays as children in one loop:
+var childRelays = transform.parent.GetComponentsInChildren<MmRelayNode>();
+foreach (var cr in childRelays)
+{
+    if (cr == relay) continue; // skip self
+    relay.MmAddToRoutingTable(cr, MmLevelFilter.Child);
+    cr.AddParent(relay);
+}
+
+// Wire parent relay (if needed):
+var parentRelay = transform.parent.GetComponentInParent<MmRelayNode>();
+if (parentRelay != null)
+{
+    parentRelay.MmAddToRoutingTable(relay, MmLevelFilter.Child);
+    relay.AddParent(parentRelay);
+}
+```
+
+> All three approaches are equivalent. Use whichever is fastest for you.
 
 ---
 
@@ -83,6 +105,10 @@ relay.Send(value).ToDirection().Filter().Execute();
 .NetworkOnly()         // network only
 .OverNetwork()         // both local and network
 ```
+
+### Auto-Cascade Behavior
+
+Messages sent DOWN (BroadcastValue, ToDescendants) automatically cascade through intermediate relay nodes to reach all descendants — no forwarding code needed at each level. Intermediate nodes DO receive cascading messages in their `ReceivedMessage` handler (the cascade continues AND the handler fires). Messages sent UP (NotifyValue) go one level only.
 
 ---
 

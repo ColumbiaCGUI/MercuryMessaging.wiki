@@ -29,7 +29,7 @@ There are two ways to connect relay nodes. **You will use one of these in every 
 
 Repeat for each child you want to connect.
 
-#### Approach B: Code Wiring
+#### Approach B: Code Wiring (individual)
 
 ```csharp
 // In Start() or setup code:
@@ -42,6 +42,27 @@ childRelay.AddParent(parentRelay);
 ```
 
 > **Both directions are required.** The parent must know about the child (`MmAddToRoutingTable`) AND the child must know about the parent (`AddParent`). Missing either direction means messages cannot flow that way.
+
+#### Approach C: Code Wiring (bulk with GetComponentsInChildren)
+
+When you have many targets (8 indicators, 6 stations, etc.), use `GetComponentsInChildren` to find and wire them all in a loop:
+
+```csharp
+MmRelayNode relay = GetComponent<MmRelayNode>();
+
+// Wire all sibling relays as children in one loop:
+var childRelays = transform.parent.GetComponentsInChildren<MmRelayNode>();
+foreach (var cr in childRelays)
+{
+    if (cr == relay) continue; // skip self
+    relay.MmAddToRoutingTable(cr, MmLevelFilter.Child);
+    cr.AddParent(relay);
+}
+```
+
+This is the fastest approach when you have many targets — one loop handles any number of nodes.
+
+> **All three approaches are equivalent.** Use whichever is fastest for you. Inspector wiring is visual, individual code wiring is explicit, and bulk code wiring scales to any number of targets.
 
 Once routing tables are wired, the message flow looks like this:
 
@@ -163,11 +184,11 @@ relay.Send("alert").ToAll().Execute();
 Mercury can filter messages by **distance** — only objects within a radius receive the message:
 
 ```csharp
-// Send "warning" only to objects within 2 meters of THIS relay node
-relay.Send("warning").ToAll().Within(2f).Execute();
+// Send "alert" only to objects within 5 meters of THIS relay node
+relay.Send("alert").ToAll().Within(5f).Execute();
 
-// Send "emergency" only to objects within 1 meter
-relay.Send("emergency").ToAll().Within(1f).Execute();
+// Send "warning" only to objects within 10 meters
+relay.Send("warning").ToAll().Within(10f).Execute();
 ```
 
 > **Important:** `Within(radius)` measures distance from the **relay node calling `.Send()`** to each potential receiver. The relay node's Transform position is the center point.
@@ -324,7 +345,7 @@ public class PracticeSender : MonoBehaviour
 
 Now try Mercury's spatial filtering — sending messages only to nearby objects:
 
-1. Open the **SpatialFilteringPractice** scene (provided)
+1. Open the **Training_Mercury_Starter** scene (provided)
 2. You'll see a **Sender** at the center and **3 Receivers** at different distances:
    - **ReceiverClose** at (2, 0, 0) — 2 meters away
    - **ReceiverMid** at (5, 0, 0) — 5 meters away
@@ -345,7 +366,56 @@ relay.Send("ping").ToAll().Within(radius).Execute();
 
 > **Note:** `Within()` only filters among nodes that are already in the routing table. Nodes not registered in the routing table are never reachable regardless of distance.
 
-**If both exercises work, you're ready for the study tasks!**
+### Practice B: Sending Messages UP (NotifyValue)
+
+Tasks T2 and T3 require sending messages UP to parent nodes using `NotifyValue`.
+
+The API is simple — just one line:
+```csharp
+relay.NotifyValue("status OK");   // sends "status OK" UP to parent relay nodes
+```
+
+`NotifyValue` is the complement of `BroadcastValue` — it sends UP instead of DOWN. You'll use this in T2 (forwarding sensor alerts to the dashboard) and T3 (sending status reports and ACKs up).
+
+### Practice C: Receiving and Forwarding Messages (Read-Along)
+
+Tasks T2 and T3 require **receiving** messages from below and **forwarding** them up with a label. Here's the complete pattern:
+
+```csharp
+public class MyForwarder : MmBaseResponder
+{
+    private MmRelayNode relay;
+    public string label = "Station-A";
+
+    public override void Start()
+    {
+        base.Start();
+        relay = GetComponent<MmRelayNode>();
+    }
+
+    protected override void ReceivedMessage(MmMessageString msg)
+    {
+        if (relay == null) return;
+        relay.NotifyValue($"[{label}] {msg.value}");
+    }
+}
+```
+
+**How it works:**
+1. Messages arrive from child nodes through the routing table
+2. `ReceivedMessage(MmMessageString msg)` catches them — must be `protected override`
+3. The handler adds a prefix (`[Station-A]`) and forwards UP with `relay.NotifyValue(...)`
+4. The parent node receives the prefixed message
+
+**This is the core pattern for T2** — your SubsystemAlerter receives sensor alerts, prefixes them with the subsystem name, and forwards them to the dashboard. Study this pattern before starting the tasks.
+
+**If you understand the spatial exercise (Practice A) and both patterns above, you're ready for the study tasks!**
+
+---
+
+## Validating Your Work
+
+Each study task has a **Validate** button in the lower-right corner of the Game view. After you finish implementing, press it to run automated tests. The checker may briefly move scene objects to test different configurations — this is normal. Wait for the PASS/FAIL result to appear before proceeding. Check the Console for detailed feedback if validation fails.
 
 ---
 
@@ -355,7 +425,7 @@ relay.Send("ping").ToAll().Within(radius).Execute();
 |---------|---------|
 | Send down | `relay.BroadcastValue("hello")` |
 | Send up | `relay.NotifyValue("status")` |
-| Fluent chain | `relay.Send("msg").ToAll().Within(2f).Execute()` |
+| Fluent chain | `relay.Send("msg").ToAll().Within(5f).Execute()` |
 | Receive messages | `protected override void ReceivedMessage(MmMessageString msg)` |
 | Access value | `msg.value` (lowercase) |
 | Mode changes | `protected override void Switch(string modeName)` |

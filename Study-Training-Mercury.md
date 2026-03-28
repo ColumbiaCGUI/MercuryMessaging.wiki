@@ -184,12 +184,14 @@ relay.Send("alert").ToAll().Execute();
 Mercury can filter messages by **distance** — only objects within a radius receive the message:
 
 ```csharp
-// Send "alert" only to objects within 5 meters of THIS relay node
-relay.Send("alert").ToAll().Within(5f).Execute();
+// Send "alert" only to descendants within 5 meters of THIS relay node
+relay.Send("alert").ToDescendants().Within(5f).Execute();
 
-// Send "warning" only to objects within 10 meters
-relay.Send("warning").ToAll().Within(10f).Execute();
+// Send "warning" only to descendants within 10 meters
+relay.Send("warning").ToDescendants().Within(10f).Execute();
 ```
+
+> **Why `.ToDescendants()` instead of `.ToAll()`?** `.ToAll()` sends bidirectionally (up AND down). When combining with `Within()`, use `.ToDescendants()` to send DOWN only — otherwise spatial alerts may also propagate UP to parent nodes like dashboards.
 
 > **Important:** `Within(radius)` measures distance from the **relay node calling `.Send()`** to each potential receiver. The relay node's Transform position is the center point.
 
@@ -352,10 +354,10 @@ Now try Mercury's spatial filtering — sending messages only to nearby objects:
    - **ReceiverFar** at (10, 0, 0) — 10 meters away
 3. The routing tables are already wired in this scene — all three Receivers are registered with Sender
 4. Open `SpatialPracticeSender.cs` — it has a `radius` field set to **4 meters**
-5. In the `Update()` method, add **one line** of Mercury code to send `"ping"` only to objects within the radius:
+5. In the `Update()` method, add **one line** of Mercury code to send `"ping"` only to descendants within the radius:
 
 ```csharp
-relay.Send("ping").ToAll().Within(radius).Execute();
+relay.Send("ping").ToDescendants().Within(radius).Execute();
 ```
 
 6. Enter Play Mode — you should see:
@@ -425,7 +427,7 @@ Each study task has a **Validate** button in the lower-right corner of the Game 
 |---------|---------|
 | Send down | `relay.BroadcastValue("hello")` |
 | Send up | `relay.NotifyValue("status")` |
-| Fluent chain | `relay.Send("msg").ToAll().Within(5f).Execute()` |
+| Fluent chain | `relay.Send("msg").ToDescendants().Within(5f).Execute()` |
 | Receive messages | `protected override void ReceivedMessage(MmMessageString msg)` |
 | Access value | `msg.value` (lowercase) |
 | Mode changes | `protected override void Switch(string modeName)` |

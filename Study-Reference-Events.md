@@ -148,10 +148,28 @@ if (dist <= range)
 
 ---
 
+## Declaring and Firing Your Own C# Event
+
+If YOUR script needs to notify others (e.g., an acknowledgment), declare and fire a C# event:
+
+```csharp
+// Declare the event as a public field
+public event System.Action<string> OnMyEvent;
+
+// Fire it (null-check with ?. in case no one is subscribed)
+OnMyEvent?.Invoke("my message");
+```
+
+Other scripts can then subscribe with `source.OnMyEvent += Handler;`.
+
+---
+
 ## C# Event vs UnityEvent
 
 | | C# event (`event Action<T>`) | UnityEvent (`UnityEvent<T>`) |
 |---|---|---|
+| Declare | `public event Action<string> OnX;` | `public UnityEvent<string> OnX;` |
+| Fire | `OnX?.Invoke(value);` | `OnX.Invoke(value);` |
 | Subscribe | `source.OnX += Handler;` | `source.OnX.AddListener(Handler);` |
 | Unsubscribe | `source.OnX -= Handler;` | `source.OnX.RemoveListener(Handler);` |
 

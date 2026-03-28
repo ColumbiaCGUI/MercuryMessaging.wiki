@@ -87,11 +87,11 @@ void Start()
 ```csharp
 public class SubsystemController : MonoBehaviour
 {
-    private CentralDashboard dashboard;
+    private CentralDashboard_Events dashboard;
 
     void Start()
     {
-        dashboard = GetComponentInParent<CentralDashboard>();
+        dashboard = GetComponentInParent<CentralDashboard_Events>();
     }
 
     public void ReportAlert(string message)
@@ -110,10 +110,10 @@ Most study scripts follow this pattern in `Start()`:
 void Start()
 {
     // 1. Find child components
-    sensors = GetComponentsInChildren<SensorNode>();
+    sensors = GetComponentsInChildren<SensorNode_Events>();
 
     // 2. Find parent component
-    dashboard = GetComponentInParent<CentralDashboard>();
+    dashboard = GetComponentInParent<CentralDashboard_Events>();
 }
 ```
 
@@ -375,46 +375,20 @@ Your handler method must accept the same parameter types as the event. If the ev
 
 ## 8. Practice Exercise
 
-Try this before starting the study tasks.
+Complete ALL parts hands-on before starting the study tasks.
 
-### Part A: Dynamic Discovery (3 min)
+### Part A: Dynamic Discovery + Proximity Filtering (4 min)
 
 1. Open the **Training_Events_Starter** scene (provided)
 2. You'll see a **Sender** at the center and **3 Receivers** at different distances — each has a `ProximityPracticeReceiver` component
 3. Open `ProximityPracticeSender.cs` on the **Sender** GameObject
-4. Notice how the `receivers` array is populated. In real tasks, you'll use `GetComponentsInChildren` to find components dynamically:
+4. **Step 1 (Start):** Find receivers dynamically — add one line:
 
 ```csharp
-// How to find components at runtime:
-var receivers = transform.parent.GetComponentsInChildren<ProximityPracticeReceiver>();
-Debug.Log("Found " + receivers.Length + " receivers");
+receivers = GetComponentsInChildren<ProximityPracticeReceiver>();
 ```
 
-5. Try this: in the Console, verify you'd find 3 receivers. Then move on to Part C where you'll use them.
-
-### Part B: Calling Methods on Found Components (3 min)
-
-1. In the same scene, each `ProximityPracticeReceiver` has a public method `OnPing(string)`.
-2. To call a method on every found component, loop through the array:
-
-```csharp
-foreach (var receiver in receivers)
-{
-    receiver.OnPing("hello");
-}
-```
-
-3. In real tasks, you'll combine finding + calling + distance filtering.
-4. Also note how to find a **parent** component: `GetComponentInParent<T>()` searches upward through ancestors.
-
-### Part C: Proximity Filtering (2 min)
-
-Now try distance-based filtering:
-
-1. Open the **Training_Events_Starter** scene (provided)
-2. You'll see a **Sender** at the center and **3 Receivers** at different distances
-3. Open `ProximityPracticeSender.cs` — it has a `receivers` array (pre-wired in the Inspector) and a `radius` field set to **4 meters**
-4. In `Update()`, write a `foreach` loop that calls `receiver.OnPing("ping")` only for receivers within range:
+5. **Step 2 (Update):** Write a `foreach` loop that calls `receiver.OnPing("ping")` only for receivers within range:
 
 ```csharp
 foreach (var receiver in receivers)
@@ -428,13 +402,46 @@ foreach (var receiver in receivers)
 }
 ```
 
-5. Enter Play Mode:
+6. Enter Play Mode:
    - **ReceiverClose** (2m) logs `"Received: ping"`
    - **ReceiverMid** (5m) does NOT log (outside 4m radius)
    - **ReceiverFar** (10m) does NOT log
-6. Try changing `radius` to **6** in the Inspector — now ReceiverMid should also receive
+7. Try changing `radius` to **6** in the Inspector — now ReceiverMid should also receive
 
-**If Part C works and you understand Parts A and B, you're ready for the study tasks!**
+### Part B: Event Subscription (3 min)
+
+Now try subscribing to a C# event — this pattern is used in T2 and T3.
+
+1. In the same scene, each `ProximityPracticeReceiver` also has a **C# event** called `OnPinged` that fires whenever `OnPing` is called.
+2. In `ProximityPracticeSender.cs`, add event subscriptions in `Start()` (after finding receivers):
+
+```csharp
+foreach (var receiver in receivers)
+    receiver.OnPinged += HandlePinged;
+```
+
+3. Add the handler method to your class:
+
+```csharp
+private void HandlePinged(string message)
+{
+    Debug.Log("Event received: " + message + " from a receiver");
+}
+```
+
+4. Enter Play Mode — you should see BOTH the receiver's own log AND your event handler log for each ping within range.
+
+### Part C: Finding a Parent Component (1 min)
+
+In the study tasks, you'll also need to find components on ancestor GameObjects:
+
+```csharp
+T target = GetComponentInParent<T>();
+```
+
+This searches upward (parent, grandparent, etc.) and returns the first match, or `null`.
+
+**If Parts A and B work, you're ready for the study tasks!**
 
 ---
 

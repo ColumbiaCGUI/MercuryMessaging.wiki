@@ -123,10 +123,7 @@ foreach (var target in targets)
     if (target == null) continue;
     float dist = Vector3.Distance(transform.position, target.transform.position);
     if (dist <= range)
-    {
         target.DoAction("signal");
-        target.OnActionDone += HandleResult;
-    }
 }
 ```
 

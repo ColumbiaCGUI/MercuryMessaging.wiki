@@ -217,6 +217,14 @@ relay.Send("warning").ToDescendants().Within(10f).Execute();
 | Up to ALL ancestors | `.ToAncestors()` |
 | Both directions | `.ToAll()` |
 
+### Auto-Cascade Behavior (Important for T2)
+
+Messages sent DOWN (`BroadcastValue`, `.ToDescendants()`) **automatically cascade** through intermediate relay nodes — no forwarding code needed. However, intermediate nodes **do receive** these cascading messages in their `ReceivedMessage` handler. The cascade continues AND your handler fires.
+
+This means if a parent sends a command DOWN, your middle-level node will see that command in `ReceivedMessage` even though it was not the intended target. **Filter these out** so you don't accidentally forward them back UP.
+
+Messages sent UP (`NotifyValue`) go **one level only** (direct parent).
+
 ---
 
 ## 6. Common Pitfalls
@@ -254,7 +262,7 @@ protected override void ReceivedMessage(MmMessageFloat msg) { }
 
 ### Pitfall 5: Direction matters
 - `BroadcastValue()` goes **DOWN** (to descendants)
-- `NotifyValue()` goes **UP** (to ancestors)
+- `NotifyValue()` goes **UP** (one level to direct parent)
 
 Using the wrong direction means no object receives the message.
 
@@ -343,30 +351,43 @@ public class PracticeSender : MonoBehaviour
 
 **If it works, you're ready for the next exercise!**
 
-### Spatial Filtering Practice (2 min)
+### Routing + Spatial Filtering Practice (3 min)
 
-Now try Mercury's spatial filtering — sending messages only to nearby objects:
+Practice wiring routing tables AND sending spatial messages:
 
 1. Open the **Training_Mercury_Starter** scene (provided)
 2. You'll see a **Sender** at the center and **3 Receivers** at different distances:
    - **ReceiverClose** at (2, 0, 0) — 2 meters away
    - **ReceiverMid** at (5, 0, 0) — 5 meters away
    - **ReceiverFar** at (10, 0, 0) — 10 meters away
-3. The routing tables are already wired in this scene — all three Receivers are registered with Sender
-4. Open `SpatialPracticeSender.cs` — it has a `radius` field set to **4 meters**
-5. In the `Update()` method, add **one line** of Mercury code to send `"ping"` only to descendants within the radius:
+3. The routing tables are **NOT wired** — you will wire them as Step 1
+4. Open `SpatialPracticeSender.cs` — it has two steps to fill in:
+
+**Step 1 (Start):** Wire the routing table. The 3 Receivers have `MmRelayNode` but are not connected to Sender. Use `GetComponentsInChildren` to find and wire them:
+
+```csharp
+var childRelays = GetComponentsInChildren<MmRelayNode>();
+foreach (var cr in childRelays)
+{
+    if (cr == relay) continue; // skip self
+    relay.MmAddToRoutingTable(cr, MmLevelFilter.Child);
+    cr.AddParent(relay);
+}
+```
+
+**Step 2 (Update):** Send `"ping"` only to descendants within the configured radius:
 
 ```csharp
 relay.Send("ping").ToDescendants().Within(radius).Execute();
 ```
 
-6. Enter Play Mode — you should see:
+5. Enter Play Mode — you should see:
    - **ReceiverClose** logs `"Received: ping"` (2m < 4m radius)
    - **ReceiverMid** does NOT log (5m > 4m radius)
    - **ReceiverFar** does NOT log (10m > 4m radius)
-7. Try changing `radius` to **6** in the Inspector and re-running — now ReceiverMid should also receive
+6. Try changing `radius` to **6** in the Inspector and re-running — now ReceiverMid should also receive
 
-> **Note:** `Within()` only filters among nodes that are already in the routing table. Nodes not registered in the routing table are never reachable regardless of distance.
+> **Note:** `Within()` only filters among nodes that are already in the routing table. If you skip Step 1, no messages will be received regardless of distance.
 
 ### Practice B: Sending Messages UP (NotifyValue)
 

@@ -86,7 +86,9 @@ void Start()
 
 ### 2. C# Events (`event Action<T>`)
 
-Infrastructure scripts expose events that fire when something happens. Subscribe in `Start()`:
+Infrastructure scripts declare **events** — notifications that fire when something happens. The `event` keyword means you can subscribe (`+=`) to be notified, but you can't invoke the event yourself. `Action<string>` means "a function that takes one string parameter."
+
+Subscribe in `Start()`:
 
 ```csharp
 // Subscribe

@@ -122,6 +122,11 @@ Parent [MmRelayNode]         ← can send DOWN to children
 
 ### 3. Receiving Messages
 
+Your script must extend `MmBaseResponder` (not `MonoBehaviour`) and import:
+```csharp
+using MercuryMessaging;
+```
+
 Override `ReceivedMessage` with the correct message type:
 
 ```csharp
@@ -146,7 +151,9 @@ public class MyResponder : MmBaseResponder
 
 ### 4. Auto-Cascade Behavior (Important for T2)
 
-Messages sent DOWN (`BroadcastValue`, `.ToDescendants()`) **cascade automatically** through intermediate relay nodes. Your intermediate node's `ReceivedMessage` handler ALSO fires for cascading messages. **Filter out** commands you don't want to echo back UP (e.g., `"DIAGNOSTIC"` messages).
+Messages sent DOWN (`BroadcastValue`, `.ToDescendants()`) **cascade automatically** through intermediate relay nodes — no forwarding code needed. For example, if the dashboard sends `"DIAGNOSTIC"` down, it passes through your SubsystemAlerter and reaches the sensors automatically.
+
+**The catch:** Your intermediate node's `ReceivedMessage` handler **ALSO fires** for these cascading messages. If you forward them back UP with `NotifyValue`, you create duplicates on the dashboard. **Solution:** check the message value and `return` early for commands you don't want to echo (e.g., `if (msg.value == "DIAGNOSTIC") return;`).
 
 Messages sent UP (`NotifyValue`) go **one level only** (direct parent).
 

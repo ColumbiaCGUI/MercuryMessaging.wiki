@@ -1,84 +1,323 @@
-# Mercury Messaging — Study Training
+# Mercury Messaging — Study Training Tutorial
 
-> **Quick Reference** — The 4 things you need for every task:
->
-> | Pattern | Code |
-> |---------|------|
-> | Wire routing (code) | `relay.MmAddToRoutingTable(child, MmLevelFilter.Child);` + `child.AddParent(relay);` |
-> | Wire routing (Inspector) | MmRelayNode Inspector → Routing Table → **+** → drag child → set Level to `Child` |
-> | Send DOWN | `relay.BroadcastValue("hello")` or `relay.Send("msg").ToDescendants().Within(5f).Execute()` |
-> | Send UP | `relay.NotifyValue("status")` |
-> | Receive messages | `protected override void ReceivedMessage(MmMessageString msg) { msg.value ... }` |
+This tutorial teaches the Mercury messaging concepts needed for the study tasks. Work through each section in order; each builds on the previous one.
 
 ---
 
-## Hands-On Exercise (fill in `SpatialPracticeSender.cs`)
+## 1. Adding MmRelayNode and Wiring Routing Tables
 
-Open the **Training_Mercury_Starter** scene. You'll see a **Sender** and **3 Receivers** at different distances. The routing tables are **NOT wired** — you will wire them.
+Every GameObject that sends or receives messages needs an **MmRelayNode** component.
 
-Open `SpatialPracticeSender.cs` on the Sender — it has **4 steps** to complete:
+**Steps:**
+1. Select a GameObject in the Hierarchy panel
+2. In the Inspector, click **Add Component**
+3. Search for **MmRelayNode** and add it
 
-### Step 1: Wire the Routing Table
+> **Critical:** The Transform hierarchy does NOT automatically create message routing. Mercury uses **explicit routing tables** that are separate from Unity's parent-child hierarchy. You must wire routing tables so nodes know about each other.
 
-The 3 Receivers have `MmRelayNode` but are NOT connected to Sender. Mercury routing is **separate** from the Unity hierarchy — you must wire it explicitly.
+### Wiring Routing Tables
 
-**Option A — Code:** Find all child relays with `GetComponentsInChildren<MmRelayNode>()`, skip self, and wire each:
+There are two ways to connect relay nodes. **You will use one of these in every task.**
+
+#### Approach A: Inspector Wiring
+
+1. Select the **parent** GameObject in the Hierarchy
+2. In the Inspector, find the **MmRelayNode** component and its **Routing Table** section
+3. Click **+** to add an entry
+4. Drag a **child MmRelayNode** GameObject into the slot
+5. Set the **Level Filter** to `Child`
+
+Repeat for each child you want to connect.
+
+#### Approach B: Code Wiring (individual)
+
 ```csharp
-relay.MmAddToRoutingTable(cr, MmLevelFilter.Child);  // parent registers child
-cr.AddParent(relay);                                   // child registers parent
+// In Start() or setup code:
+MmRelayNode parentRelay = parentObj.GetComponent<MmRelayNode>();
+MmRelayNode childRelay = childObj.GetComponent<MmRelayNode>();
+
+// BOTH directions must be registered:
+parentRelay.MmAddToRoutingTable(childRelay, MmLevelFilter.Child);
+childRelay.AddParent(parentRelay);
 ```
 
-**Option B — Inspector:** Select Sender → MmRelayNode → Routing Table → click **+** → drag a Receiver → set Level to `Child`. Repeat for each.
+> **Both directions are required.** The parent must know about the child (`MmAddToRoutingTable`) AND the child must know about the parent (`AddParent`). Missing either direction means messages cannot flow that way.
 
-> **Both directions are required.** The parent must know about the child AND the child must know about the parent. Missing either = no message flow.
+#### Approach C: Code Wiring (bulk with GetComponentsInChildren)
 
-### Step 2: Send Spatial Messages DOWN
-
-Send `"ping"` to all descendants within the configured radius (1 line):
-```csharp
-relay.Send("ping").ToDescendants().Within(radius).Execute();
-```
-
-### Step 3: Send DOWN and UP (one-liners)
+When you have many targets (8 indicators, 6 stations, etc.), use `GetComponentsInChildren` to find and wire them all in a loop:
 
 ```csharp
-relay.BroadcastValue("ping");     // sends DOWN to all children
-relay.NotifyValue("sent");        // sends UP to parent
-```
+MmRelayNode relay = GetComponent<MmRelayNode>();
 
-### Step 4: Override ReceivedMessage
-
-Catch incoming messages from the routing hierarchy:
-```csharp
-protected override void ReceivedMessage(MmMessageString msg)
+// Wire all sibling relays as children in one loop:
+var childRelays = transform.parent.GetComponentsInChildren<MmRelayNode>();
+foreach (var cr in childRelays)
 {
-    Debug.Log("Received: " + msg.value);
+    if (cr == relay) continue; // skip self
+    relay.MmAddToRoutingTable(cr, MmLevelFilter.Child);
+    cr.AddParent(relay);
 }
 ```
 
-### Verify
+This is the fastest approach when you have many targets — one loop handles any number of nodes.
 
-Enter Play Mode — **ReceiverClose** (2m) should log `"Received: ping"`, while **ReceiverMid** (5m) and **ReceiverFar** (10m) should NOT (outside 4m radius). Try changing `radius` to **6** — now ReceiverMid should also log.
+> **All three approaches are equivalent.** Use whichever is fastest for you. Inspector wiring is visual, individual code wiring is explicit, and bulk code wiring scales to any number of targets.
+
+Once routing tables are wired, the message flow looks like this:
+
+```
+Parent [MmRelayNode]         ← can send DOWN to children
+├── ChildA [MmRelayNode]     ← receives messages from Parent
+├── ChildB [MmRelayNode]     ← receives messages from Parent
+└── ChildC [MmRelayNode]     ← can send UP to Parent
+```
 
 ---
 
-## Reference Sections
+## 2. Creating a Responder
 
-Use these sections to look up patterns during the exercise or tasks. You don't need to read them all upfront.
+A **responder** is a component that reacts to Mercury messages. Create one by extending `MmBaseResponder`:
 
-### 1. Routing Tables
+```csharp
+using UnityEngine;
+using MercuryMessaging;
 
-Every GameObject that sends or receives messages needs an **MmRelayNode**. The Transform hierarchy does **NOT** create routing — you must wire routing tables explicitly.
+public class MyResponder : MmBaseResponder
+{
+    protected override void ReceivedMessage(MmMessageFloat message)
+    {
+        float val = message.value;  // NOTE: lowercase .value
+        Debug.Log("Received float: " + val);
+    }
 
-**Three equivalent approaches:**
+    protected override void ReceivedMessage(MmMessageString message)
+    {
+        string val = message.value;  // NOTE: lowercase .value
+        Debug.Log("Received string: " + val);
+    }
+}
+```
 
-| Approach | When to use |
-|----------|-------------|
-| Inspector wiring | Visual, good for a few connections |
-| Code (individual) | Explicit, one connection at a time |
-| Code (bulk loop) | Scales to any number of targets |
+**Important rules:**
+- Use `protected override` for `ReceivedMessage` handlers
+- Message types are **concrete classes**: `MmMessageFloat`, `MmMessageString`, `MmMessageInt`, `MmMessageBool` — NOT generics like `MmMessage<float>`
+- The value field is always lowercase: `.value`
+- Adding `MmBaseResponder` to a GameObject automatically adds `MmRelayNode` too
 
-**Bulk wiring (most common in tasks):**
+### Override Methods for Standard Actions
+
+Besides typed message handlers, you can override these standard methods:
+
+```csharp
+public class MyResponder : MmBaseResponder
+{
+    // Called when MmMethod.SetActive is received
+    public override void SetActive(bool active)
+    {
+        Debug.Log("Active: " + active);
+    }
+
+    // Called when MmMethod.Switch is received (e.g., mode changes)
+    protected override void Switch(string modeName)
+    {
+        Debug.Log("Switched to: " + modeName);
+    }
+}
+```
+
+---
+
+## 3. Tier 1 API: Simple One-Liners
+
+The simplest way to send messages. These execute immediately — no `.Execute()` needed.
+
+> **Always initialize and guard your relay reference:**
+> ```csharp
+> private MmRelayNode relay;
+> void Start() { relay = GetComponent<MmRelayNode>(); }
+> void Update() { if (relay == null) return; /* ... */ }
+> ```
+
+### Sending DOWN (to children/descendants)
+
+```csharp
+MmRelayNode relay = GetComponent<MmRelayNode>();
+
+relay.BroadcastValue(42);              // sends int DOWN
+relay.BroadcastValue(3.14f);           // sends float DOWN
+relay.BroadcastValue("hello");         // sends string DOWN
+relay.BroadcastValue(true);            // sends bool DOWN
+relay.BroadcastSetActive(true);        // sends SetActive DOWN
+relay.BroadcastSwitch("NightMode");    // sends Switch DOWN
+relay.BroadcastInitialize();           // sends Initialize DOWN
+```
+
+### Sending UP (to parents/ancestors)
+
+```csharp
+relay.NotifyValue("status update");    // sends string UP to parents
+relay.NotifyValue(42);                 // sends int UP to parents
+relay.NotifyComplete();                // sends Complete UP to parents
+```
+
+> **Memory aid:** "Broadcast" = DOWN (like a radio tower broadcasting outward). "Notify" = UP (like notifying your supervisor).
+
+---
+
+## 4. Tier 2 Fluent API: Full Control
+
+For more control over routing, use the fluent chain. **Always end with `.Execute()`.**
+
+```csharp
+relay.Send("hello").ToChildren().Execute();
+relay.Send(42f).ToParents().Execute();
+relay.Send("alert").ToAll().Execute();
+```
+
+### Direction Methods
+
+| Method | Where messages go |
+|--------|-------------------|
+| `.ToChildren()` | Direct children only |
+| `.ToParents()` | Direct parents only |
+| `.ToDescendants()` | All descendants (children, grandchildren, ...) |
+| `.ToAncestors()` | All ancestors (parents, grandparents, ...) |
+| `.ToAll()` | Both up AND down (bidirectional) |
+| `.ToSiblings()` | Same-level nodes |
+
+### Spatial Filtering
+
+Mercury can filter messages by **distance** — only objects within a radius receive the message:
+
+```csharp
+// Send "alert" only to descendants within 5 meters of THIS relay node
+relay.Send("alert").ToDescendants().Within(5f).Execute();
+
+// Send "warning" only to descendants within 10 meters
+relay.Send("warning").ToDescendants().Within(10f).Execute();
+```
+
+> **Why `.ToDescendants()` instead of `.ToAll()`?** `.ToAll()` sends bidirectionally (up AND down). When combining with `Within()`, use `.ToDescendants()` to send DOWN only — otherwise spatial alerts may also propagate UP to parent nodes like dashboards.
+
+> **Important:** `Within(radius)` measures distance from the **relay node calling `.Send()`** to each potential receiver. The relay node's Transform position is the center point.
+
+---
+
+## 5. Direction Summary
+
+```
+      Ancestors ↑
+          |
+    ┌─────┴─────┐
+    │ This Node  │  ← ToAll() = up + down
+    └─────┬─────┘
+          |
+    Descendants ↓
+```
+
+| If you want to send... | Use... |
+|-------------------------|--------|
+| Down to children | `relay.BroadcastValue(x)` or `.ToChildren()` |
+| Down to ALL descendants | `.ToDescendants()` |
+| Up to parents | `relay.NotifyValue(x)` or `.ToParents()` |
+| Up to ALL ancestors | `.ToAncestors()` |
+| Both directions | `.ToAll()` |
+
+### Auto-Cascade Behavior (Important for T2)
+
+Messages sent DOWN (`BroadcastValue`, `.ToDescendants()`) **automatically cascade** through intermediate relay nodes — no forwarding code needed. However, intermediate nodes **do receive** these cascading messages in their `ReceivedMessage` handler. The cascade continues AND your handler fires.
+
+This means if a parent sends a command DOWN, your middle-level node will see that command in `ReceivedMessage` even though it was not the intended target. **Filter these out** so you don't accidentally forward them back UP.
+
+Messages sent UP (`NotifyValue`) go **one hop up only** (all direct parents, not grandparents). If you need to reach a grandparent, each node in the chain calls `NotifyValue` — the middle node receives the message in `ReceivedMessage` and re-notifies:
+
+```
+Grandparent    ← receives "[Station-A] Alert from Sensor1"
+    ↑ NotifyValue
+MiddleNode     ← ReceivedMessage fires, prefixes, calls NotifyValue
+    ↑ NotifyValue
+Leaf           ← sends "Alert from Sensor1"
+```
+
+This is the exact pattern used in T2 (sensor → subsystem alerter → dashboard).
+
+---
+
+## 6. Common Pitfalls
+
+### Pitfall 1: Generic message types don't exist
+```csharp
+// WRONG — will NOT compile:
+MmMessage<float> msg;
+
+// CORRECT — use the concrete type:
+MmMessageFloat msg;
+```
+
+### Pitfall 2: Value field is lowercase
+```csharp
+// WRONG:
+float val = message.Value;   // uppercase V — does NOT exist
+
+// CORRECT:
+float val = message.value;   // lowercase v
+```
+
+### Pitfall 3: Within() measures from the relay node
+`Within(2f)` measures 2 meters from the relay node's `transform.position`, not from some other object. Make sure the relay node is positioned where you want the distance measured from.
+
+### Pitfall 4: ReceivedMessage must be protected override
+```csharp
+// WRONG:
+public void ReceivedMessage(MmMessageFloat msg) { }           // not an override
+void ReceivedMessage(MmMessageFloat msg) { }                  // not an override
+
+// CORRECT:
+protected override void ReceivedMessage(MmMessageFloat msg) { }
+```
+
+### Pitfall 5: Direction matters
+- `BroadcastValue()` goes **DOWN** (cascades through all descendants)
+- `NotifyValue()` goes **UP** (one hop to direct parents only — does not cascade further)
+
+Using the wrong direction means no object receives the message.
+
+### Pitfall 6: Forgetting to wire routing tables
+The Transform hierarchy alone does **not** create message routing. If messages are not arriving, the most common cause is an unwired routing table. Check that:
+- The parent relay has the child in its routing table (`MmAddToRoutingTable`)
+- The child relay has the parent registered (`AddParent`)
+- For Inspector wiring: the entry exists in the MmRelayNode's Routing Table section with the correct Level Filter
+
+```csharp
+// WRONG — objects are children in the Hierarchy, but NOT in Mercury's routing table:
+// (nothing wired — BroadcastValue will reach nobody)
+
+// CORRECT — routing table wired in code:
+parentRelay.MmAddToRoutingTable(childRelay, MmLevelFilter.Child);
+childRelay.AddParent(parentRelay);
+```
+
+---
+
+## 7. Practice Exercises
+
+Complete all exercises before starting the study tasks.
+
+### Exercise 1: Spatial Filtering
+
+Complete all 4 steps in `SpatialPracticeSender.cs`.
+
+1. Open the **Training_Mercury_Starter** scene (provided)
+2. You'll see a **Sender** at the center and **3 Receivers** at different distances:
+   - **ReceiverClose** at (2, 0, 0) — 2 meters away
+   - **ReceiverMid** at (5, 0, 0) — 5 meters away
+   - **ReceiverFar** at (10, 0, 0) — 10 meters away
+3. The routing tables are **NOT wired** — you will wire them as Step 1
+4. Open `SpatialPracticeSender.cs` — it has 4 steps to fill in:
+
+**Step 1 (Start):** Wire the routing table. The 3 Receivers have `MmRelayNode` but are not connected to Sender. Use `GetComponentsInChildren` to find and wire them:
+
 ```csharp
 var childRelays = GetComponentsInChildren<MmRelayNode>();
 foreach (var cr in childRelays)
@@ -89,100 +328,75 @@ foreach (var cr in childRelays)
 }
 ```
 
-**Routing diagram:**
-```
-Parent [MmRelayNode]         ← can send DOWN to children
-├── ChildA [MmRelayNode]     ← receives from Parent, can send UP
-├── ChildB [MmRelayNode]
-└── ChildC [MmRelayNode]
-```
-
-### 2. Sending Messages
-
-**Tier 1 — Simple one-liners** (execute immediately):
-
-| Direction | Code | Used in... |
-|-----------|------|------------|
-| DOWN | `relay.BroadcastValue("hello")` | all tasks |
-| DOWN | `relay.BroadcastValue(42)` | — |
-| UP | `relay.NotifyValue("status")` | all tasks |
-| UP | `relay.NotifyComplete()` | — |
-
-**Tier 2 — Fluent chain** (end with `.Execute()`):
-
-| Direction | Code | Used in... |
-|-----------|------|------------|
-| DOWN + spatial | `relay.Send("alert").ToDescendants().Within(5f).Execute()` | spatial tasks |
-| DOWN only | `relay.Send("cmd").ToChildren().Execute()` | — |
-| UP | `relay.Send("status").ToParents().Execute()` | — |
-
-> **Memory aid:** `Broadcast` = DOWN (radio tower). `Notify` = UP (notify supervisor).
-
-> **`Within(radius)`** measures distance from THIS relay node's position to each receiver. Only receivers within the radius get the message.
-
-### 3. Receiving Messages
-
-Your script must extend `MmBaseResponder` (not `MonoBehaviour`) and import:
-```csharp
-using MercuryMessaging;
-```
-
-Override `ReceivedMessage` with the correct message type:
+**Step 2 (Update):** Send `"ping"` only to descendants within the configured radius:
 
 ```csharp
-public class MyResponder : MmBaseResponder
-{
-    protected override void ReceivedMessage(MmMessageString msg)
-    {
-        string val = msg.value;  // lowercase .value
-    }
-
-    protected override void ReceivedMessage(MmMessageFloat msg)
-    {
-        float val = msg.value;
-    }
-}
+relay.Send("ping").ToDescendants().Within(radius).Execute();
 ```
 
-**Rules:**
-- Must be `protected override` (not `public`, not a new method)
-- Message types are concrete: `MmMessageFloat`, `MmMessageString`, `MmMessageInt`, `MmMessageBool`
-- Value is always lowercase: `.value`
+**Step 3 (Update):** Also try the one-liner equivalents — `BroadcastValue` sends DOWN, `NotifyValue` sends UP:
 
-### 4. Auto-Cascade Behavior
+```csharp
+relay.BroadcastValue("ping");
+relay.NotifyValue("sent");
+```
 
-Messages sent DOWN (`BroadcastValue`, `.ToDescendants()`) **cascade automatically** through intermediate relay nodes — no forwarding code needed. For example, if the dashboard sends `"DIAGNOSTIC"` down, it passes through your SubsystemAlerter and reaches the sensors automatically.
-
-**The catch:** Your intermediate node's `ReceivedMessage` handler **ALSO fires** for these cascading messages. If you forward them back UP with `NotifyValue`, you create duplicates on the dashboard. **Solution:** check the message value and `return` early for commands you don't want to echo (e.g., `if (msg.value == "DIAGNOSTIC") return;`).
-
-Messages sent UP (`NotifyValue`) go **one level only** (direct parent).
-
-### 5. Receive + Forward Pattern
+**Step 4:** Override `ReceivedMessage` to catch incoming messages. Must be `protected override`:
 
 ```csharp
 protected override void ReceivedMessage(MmMessageString msg)
 {
-    if (relay == null) return;
-    if (msg.value == "DIAGNOSTIC") return;     // don't echo commands back up
-    relay.NotifyValue($"[{label}] {msg.value}"); // prefix and forward UP
+    Debug.Log($"[{gameObject.name}] Received: {msg.value}");
 }
 ```
 
+5. Enter Play Mode — you should see:
+   - **ReceiverClose** logs `"Received: ping"` (2m < 4m radius)
+   - **ReceiverMid** does NOT log (5m > 4m radius)
+   - **ReceiverFar** does NOT log (10m > 4m radius)
+6. Try changing `radius` to **6** in the Inspector — now ReceiverMid should also receive
+
 ---
 
-## Common Pitfalls
+### Exercise 2: Notify Up
 
-| Pitfall | Fix |
-|---------|-----|
-| Generic types (`MmMessage<float>`) | Use `MmMessageFloat` (concrete) |
-| Uppercase `.Value` | Use lowercase `.value` |
-| `Within()` not working | Wire routing tables first — `Within()` only filters already-routed nodes |
-| `ReceivedMessage` not called | Must be `protected override`, not `public void` |
-| Wrong direction | `BroadcastValue` = DOWN, `NotifyValue` = UP |
-| Messages not arriving | Check routing table is wired (both directions) |
+Open `NotifyPracticeSender.cs` and complete the one line inside the `if (Input.GetKeyDown(KeyCode.Space))` block to send `"status OK"` UP to the parent node using `relay.NotifyValue(...)`.
+
+Enter Play Mode and press **Space** — the Console should log the received string on the parent.
+
+> See ref card "Sending UP" section.
+
+---
+
+### Exercise 3: Receive and Forward
+
+Open `ReceiveForwardPracticeSender.cs` and add a `protected override void ReceivedMessage(MmMessageString msg)` method that:
+1. Prefixes the message with `stationLabel` (e.g., `$"[{stationLabel}] {msg.value}"`)
+2. Forwards the prefixed string UP using `relay.NotifyValue(...)`
+
+Enter Play Mode — sensor alerts from child nodes should appear on the parent's log with the station prefix.
+
+> See ref card "Receive & Forward" section.
+
+---
+
+**If all three exercises work, you're ready for the study tasks!**
 
 ---
 
 ## Validating Your Work
 
-Each task has a **Validate** button (lower-right of Game View). Press it after implementing to run automated tests. Check Console for detailed PASS/FAIL feedback.
+Each study task has a **Validate** button in the lower-right corner of the Game view. After you finish implementing, press it to run automated tests. The checker may briefly move scene objects to test different configurations — this is normal. Wait for the PASS/FAIL result to appear before proceeding. Check the Console for detailed feedback if validation fails.
+
+---
+
+## Quick Recap
+
+| Concept | Example |
+|---------|---------|
+| Send down | `relay.BroadcastValue("hello")` |
+| Send up | `relay.NotifyValue("status")` |
+| Fluent chain | `relay.Send("msg").ToDescendants().Within(5f).Execute()` |
+| Receive messages | `protected override void ReceivedMessage(MmMessageString msg)` |
+| Access value | `msg.value` (lowercase) |
+| Mode changes | `protected override void Switch(string modeName)` |

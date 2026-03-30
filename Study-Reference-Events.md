@@ -145,7 +145,21 @@ if (dist <= range)
 
 ---
 
-## Declaring and Firing Your Own C# Event
+## Preventing Duplicate Subscriptions
+
+If you subscribe inside a method that may be called more than once (e.g., a button handler), unsubscribe first:
+
+```csharp
+// Safe pattern — prevents double-counting on repeated calls:
+source.OnEvent -= Handler;  // safe even if not yet subscribed
+source.OnEvent += Handler;
+```
+
+---
+
+## Declaring and Firing Your Own C# Event (Reference Only)
+
+> You will **not** need to declare your own events for the study tasks — the infrastructure scripts already declare all needed events.
 
 If YOUR script needs to notify others (e.g., an acknowledgment), declare and fire a C# event:
 

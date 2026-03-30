@@ -20,6 +20,8 @@ childRelay.AddParent(parentRelay);
 **Option 3 — Code (bulk with GetComponentsInChildren):**
 ```csharp
 // Wire all sibling relays as children in one loop:
+// (adjust search root: GetComponentsInChildren for children,
+//  transform.parent.GetComponentsInChildren for siblings)
 var childRelays = transform.parent.GetComponentsInChildren<MmRelayNode>();
 foreach (var cr in childRelays)
 {
@@ -108,7 +110,7 @@ relay.Send(value).ToDirection().Filter().Execute();
 
 ### Auto-Cascade Behavior
 
-Messages sent DOWN (BroadcastValue, ToDescendants) automatically cascade through intermediate relay nodes to reach all descendants — no forwarding code needed at each level. Intermediate nodes DO receive cascading messages in their `ReceivedMessage` handler (the cascade continues AND the handler fires). Messages sent UP (NotifyValue) go one level only.
+Messages sent DOWN (BroadcastValue, ToDescendants) automatically cascade through intermediate relay nodes to reach all descendants — no forwarding code needed at each level. Intermediate nodes DO receive cascading messages in their `ReceivedMessage` handler (the cascade continues AND the handler fires). Messages sent UP (NotifyValue) go one hop up only (all direct parents, not grandparents).
 
 ---
 
@@ -125,6 +127,9 @@ public class MyResponder : MmBaseResponder
     protected override void ReceivedMessage(MmMessageString msg)
     {
         string val = msg.value;
+
+        // Filter by content (e.g., ignore cascade commands)
+        if (msg.value == "SOME_COMMAND") return;
     }
 
     // Standard method handlers

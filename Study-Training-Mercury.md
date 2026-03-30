@@ -103,16 +103,16 @@ Parent [MmRelayNode]         ← can send DOWN to children
 
 | Direction | Code | Used in... |
 |-----------|------|------------|
-| DOWN | `relay.BroadcastValue("hello")` | T1, T3 |
+| DOWN | `relay.BroadcastValue("hello")` | all tasks |
 | DOWN | `relay.BroadcastValue(42)` | — |
-| UP | `relay.NotifyValue("status")` | T1, T2, T3 |
+| UP | `relay.NotifyValue("status")` | all tasks |
 | UP | `relay.NotifyComplete()` | — |
 
 **Tier 2 — Fluent chain** (end with `.Execute()`):
 
 | Direction | Code | Used in... |
 |-----------|------|------------|
-| DOWN + spatial | `relay.Send("alert").ToDescendants().Within(5f).Execute()` | T1 |
+| DOWN + spatial | `relay.Send("alert").ToDescendants().Within(5f).Execute()` | spatial tasks |
 | DOWN only | `relay.Send("cmd").ToChildren().Execute()` | — |
 | UP | `relay.Send("status").ToParents().Execute()` | — |
 
@@ -149,7 +149,7 @@ public class MyResponder : MmBaseResponder
 - Message types are concrete: `MmMessageFloat`, `MmMessageString`, `MmMessageInt`, `MmMessageBool`
 - Value is always lowercase: `.value`
 
-### 4. Auto-Cascade Behavior (Important for T2)
+### 4. Auto-Cascade Behavior
 
 Messages sent DOWN (`BroadcastValue`, `.ToDescendants()`) **cascade automatically** through intermediate relay nodes — no forwarding code needed. For example, if the dashboard sends `"DIAGNOSTIC"` down, it passes through your SubsystemAlerter and reaches the sensors automatically.
 
@@ -157,7 +157,7 @@ Messages sent DOWN (`BroadcastValue`, `.ToDescendants()`) **cascade automaticall
 
 Messages sent UP (`NotifyValue`) go **one level only** (direct parent).
 
-### 5. Receive + Forward Pattern (T2 and T3)
+### 5. Receive + Forward Pattern
 
 ```csharp
 protected override void ReceivedMessage(MmMessageString msg)

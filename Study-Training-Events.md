@@ -147,7 +147,7 @@ if (dist <= threshold)
 
 Use `transform.position` (world space), not `transform.localPosition`.
 
-### 6. Complete Pattern: Find + Subscribe + Forward (T2)
+### 6. Complete Pattern: Find + Subscribe + Forward
 
 ```csharp
 public class SubsystemController : MonoBehaviour

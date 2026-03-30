@@ -405,7 +405,7 @@ foreach (var receiver in receivers)
 }
 ```
 
-> This combines distance checking (`Vector3.Distance`) with a direct method call (`receiver.OnPing`). In T1, you'll use `if/else if` chains with multiple distance thresholds.
+> This combines distance checking (`Vector3.Distance`) with a direct method call (`receiver.OnPing`). In the study tasks, you'll use `if/else if` chains with multiple distance thresholds.
 
 **Step 3 (Start, after Step 1):** Subscribe to each receiver's C# event. Each `ProximityPracticeReceiver` has `public event Action<string> OnPinged` — subscribe with `+=`:
 
@@ -414,7 +414,7 @@ foreach (var receiver in receivers)
     receiver.OnPinged += HandlePinged;
 ```
 
-> `+=` tells C# to call your handler every time `OnPinged` fires. In T2 you'll subscribe to sensor events, and in T3 to drone acknowledgment events.
+> `+=` tells C# to call your handler every time `OnPinged` fires. In the study tasks, you'll subscribe to events from infrastructure components like sensors and drones.
 
 **Step 4:** Add the handler method to your class:
 
@@ -441,7 +441,7 @@ In the study tasks, you'll need to find components on ancestor GameObjects (dash
 T target = GetComponentInParent<T>();
 ```
 
-This searches upward (parent, grandparent, etc.) and returns the first match, or `null`. Always null-check before calling methods on it. You'll use this in T1 (dashboard), T2 (dashboard), and T3 (display).
+This searches upward (parent, grandparent, etc.) and returns the first match, or `null`. Always null-check before calling methods on it. You'll use this in the study tasks to find dashboards and displays.
 
 ### Also know: UnityEvent Subscription
 
@@ -453,7 +453,7 @@ if (broadcaster != null)
     broadcaster.OnBroadcast.AddListener(HandleBroadcast);
 ```
 
-You'll use this in T2 for subscribing to diagnostic broadcasts. See Section 4 above and the reference card for the comparison table.
+You'll use this when subscribing to broadcast events from infrastructure components. See Section 4 above and the reference card for the comparison table.
 
 ### Also know: Preventing Duplicate Subscriptions
 
@@ -464,7 +464,7 @@ source.OnEvent -= MyHandler;  // safe even if not subscribed
 source.OnEvent += MyHandler;
 ```
 
-You'll use this pattern in T3 (SendMissionCommand may be called more than once).
+You'll use this pattern when subscribing inside methods that may be called more than once.
 
 **If all steps work, you're ready for the study tasks!**
 

@@ -224,7 +224,7 @@ relay.Send("warning").ToDescendants().Within(10f).Execute();
 | Up to ALL ancestors | `.ToAncestors()` |
 | Both directions | `.ToAll()` |
 
-### Auto-Cascade Behavior (Important for T2)
+### Auto-Cascade Behavior
 
 Messages sent DOWN (`BroadcastValue`, `.ToDescendants()`) **automatically cascade** through intermediate relay nodes — no forwarding code needed. However, intermediate nodes **do receive** these cascading messages in their `ReceivedMessage` handler. The cascade continues AND your handler fires.
 
@@ -240,7 +240,7 @@ MiddleNode     ← ReceivedMessage fires, prefixes, calls NotifyValue
 Leaf           ← sends "Alert from Sensor1"
 ```
 
-This is the exact pattern used in T2 (sensor → subsystem alerter → dashboard).
+This is the exact pattern used in hierarchical aggregation tasks (e.g., sensor → subsystem alerter → dashboard).
 
 ---
 

@@ -300,21 +300,15 @@ childRelay.AddParent(parentRelay);
 
 ---
 
-## 7. Practice Exercises
+## 7. Practice Exercise
 
-Complete all exercises before starting the study tasks.
+Complete ALL steps hands-on before starting the study tasks. All 3 steps are in `SpatialPracticeSender.cs`.
 
-### Exercise 1: Spatial Filtering
-
-Complete all 4 steps in `SpatialPracticeSender.cs`.
+### Practice A: Routing, Spatial Filtering, and Message Handling (8 min)
 
 1. Open the **Training_Mercury_Starter** scene (provided)
-2. You'll see a **Sender** at the center and **3 Receivers** at different distances:
-   - **ReceiverClose** at (2, 0, 0) — 2 meters away
-   - **ReceiverMid** at (5, 0, 0) — 5 meters away
-   - **ReceiverFar** at (10, 0, 0) — 10 meters away
-3. The routing tables are **NOT wired** — you will wire them as Step 1
-4. Open `SpatialPracticeSender.cs` — it has 4 steps to fill in:
+2. You'll see a **Sender** at the center and **3 Receivers** at different distances — each has an `MmRelayNode` component
+3. Open `SpatialPracticeSender.cs` on the **Sender** GameObject — it has 3 steps to fill in
 
 **Step 1 (Start):** Wire the routing table. The 3 Receivers have `MmRelayNode` but are not connected to Sender. Use `GetComponentsInChildren` to find and wire them:
 
@@ -328,20 +322,17 @@ foreach (var cr in childRelays)
 }
 ```
 
+> Routing tables are separate from the Transform hierarchy — you must wire them explicitly. `MmAddToRoutingTable` registers the child with the parent, and `AddParent` registers the parent with the child. You'll use this in every task.
+
 **Step 2 (Update):** Send `"ping"` only to descendants within the configured radius:
 
 ```csharp
 relay.Send("ping").ToDescendants().Within(radius).Execute();
 ```
 
-**Step 3 (Update):** Also try the one-liner equivalents — `BroadcastValue` sends DOWN, `NotifyValue` sends UP:
+> This combines the fluent API (`relay.Send(...).ToDescendants().Within(radius).Execute()`) with spatial filtering. In the study tasks, you'll use `Within()` with multiple distance thresholds.
 
-```csharp
-relay.BroadcastValue("ping");
-relay.NotifyValue("sent");
-```
-
-**Step 4:** Override `ReceivedMessage` to catch incoming messages. Must be `protected override`:
+**Step 3:** Override `ReceivedMessage` to catch incoming messages. Must be `protected override`:
 
 ```csharp
 protected override void ReceivedMessage(MmMessageString msg)
@@ -350,37 +341,39 @@ protected override void ReceivedMessage(MmMessageString msg)
 }
 ```
 
-5. Enter Play Mode — you should see:
-   - **ReceiverClose** logs `"Received: ping"` (2m < 4m radius)
-   - **ReceiverMid** does NOT log (5m > 4m radius)
-   - **ReceiverFar** does NOT log (10m > 4m radius)
-6. Try changing `radius` to **6** in the Inspector — now ReceiverMid should also receive
+> The handler signature must match the message type: `MmMessageString` → `void(MmMessageString)`. In the study tasks, handlers typically forward to a parent component found via `GetComponentInParent<T>()` or via `relay.NotifyValue(...)`.
 
----
+4. Enter Play Mode:
+   - **ReceiverClose** (2m) logs `"Received: ping"` (within 4m radius)
+   - **ReceiverMid** (5m) does NOT log (outside 4m radius)
+   - **ReceiverFar** (10m) does NOT log
+5. Try changing `radius` to **6** in the Inspector — now ReceiverMid should also receive
 
-### Exercise 2: Notify Up
+### Also know: Sending Messages UP (NotifyValue)
 
-Open `NotifyPracticeSender.cs` and complete the one line inside the `if (Input.GetKeyDown(KeyCode.Space))` block to send `"status OK"` UP to the parent node using `relay.NotifyValue(...)`.
+In the study tasks, you'll need to send messages UP to parent nodes using `NotifyValue`:
 
-Enter Play Mode and press **Space** — the Console should log the received string on the parent.
+```csharp
+relay.NotifyValue("status OK");   // sends "status OK" UP to parent relay nodes
+```
 
-> See ref card "Sending UP" section.
+`NotifyValue` goes one hop up only (direct parents, not grandparents). If you need to reach a grandparent, each node in the chain calls `NotifyValue` — the middle node receives the message in `ReceivedMessage` and re-notifies. You'll use this in tasks that involve hierarchical aggregation.
 
----
+### Also know: Receiving and Forwarding Messages
 
-### Exercise 3: Receive and Forward
+In the study tasks, you'll need to receive messages from below and forward them up with a label prefix:
 
-Open `ReceiveForwardPracticeSender.cs` and add a `protected override void ReceivedMessage(MmMessageString msg)` method that:
-1. Prefixes the message with `stationLabel` (e.g., `$"[{stationLabel}] {msg.value}"`)
-2. Forwards the prefixed string UP using `relay.NotifyValue(...)`
+```csharp
+protected override void ReceivedMessage(MmMessageString msg)
+{
+    if (relay == null) return;
+    relay.NotifyValue($"[{label}] {msg.value}");
+}
+```
 
-Enter Play Mode — sensor alerts from child nodes should appear on the parent's log with the station prefix.
+This is the core pattern for hierarchical aggregation — your middle-level node receives sensor alerts, prefixes them with a subsystem name, and forwards them to the dashboard. See the reference card for the full comparison table.
 
-> See ref card "Receive & Forward" section.
-
----
-
-**If all three exercises work, you're ready for the study tasks!**
+**If all steps work, you're ready for the study tasks!**
 
 ---
 

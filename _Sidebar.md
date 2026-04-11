@@ -24,8 +24,6 @@
 
 * [[Mercury Training|Study-Training-Mercury]]
 * [[Events Training|Study-Training-Events]]
-* [[Mercury Reference Card|Study-Reference-Mercury]]
-* [[Events Reference Card|Study-Reference-Events]]
 
 ## Reference
 

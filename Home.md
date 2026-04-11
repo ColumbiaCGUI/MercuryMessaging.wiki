@@ -74,4 +74,4 @@ public class MyResponder : MmBaseResponder
 ## Support
 
 - [GitHub Issues](https://github.com/ColumbiaCGUI/MercuryMessaging/issues) - Bug reports and feature requests
-- [Columbia CGUI Lab](https://graphics.cs.columbia.edu/home/home/) - Research group
+- [Columbia CGUI Lab](https://graphics.cs.columbia.edu/) - Research group

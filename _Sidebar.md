@@ -20,11 +20,6 @@
 * [[Tutorial 13: Spatial & Temporal|Tutorial-13-Spatial-&-Temporal-Filtering]]
 * [[Tutorial 14: Performance|Tutorial-14-Performance-Optimization]]
 
-## Study Materials
-
-* [[Mercury Training|Study-Training-Mercury]]
-* [[Events Training|Study-Training-Events]]
-
 ## Reference
 
 * [[Troubleshooting]]

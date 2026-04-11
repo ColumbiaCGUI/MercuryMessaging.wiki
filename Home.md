@@ -37,11 +37,11 @@ Copy the `Assets/MercuryMessaging/` folder into your project's Assets folder.
 
 Start with the tutorials in the sidebar:
 
-1. [[Tutorial 1: Introduction|Tutorial-1:-Introduction]] - Basic concepts
-2. [[Tutorial 2: Basic Routing|Tutorial-2:-Basic-Routing]] - Message direction and filtering
-3. [[Tutorial 3: Custom Responders|Tutorial-3:-Custom-Responders]] - Create message handlers
-4. [[Tutorial 4: Custom Messages|Tutorial-4:-Custom-Messages]] - Define custom message types
-5. [[Tutorial 5: Fluent DSL API|Tutorial-5:-Fluent-DSL-API]] - Modern API (recommended)
+1. [[Tutorial 1: Introduction|Tutorial-1-Introduction]] - Basic concepts
+2. [[Tutorial 2: Basic Routing|Tutorial-2-Basic-Routing]] - Message direction and filtering
+3. [[Tutorial 3: Custom Responders|Tutorial-3-Custom-Responders]] - Create message handlers
+4. [[Tutorial 4: Custom Messages|Tutorial-4-Custom-Messages]] - Define custom message types
+5. [[Tutorial 5: Fluent DSL API|Tutorial-5-Fluent-DSL-API]] - Modern API (recommended)
 
 ## Documentation
 
